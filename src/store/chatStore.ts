@@ -1,7 +1,15 @@
+import { AccessibilityInfo } from 'react-native'
 import { create } from 'zustand'
 import { track } from '../lib/analytics'
 import { postChatMessage, postSuggestions, type ChatMessage } from '../lib/api'
 import type { Fact } from '../types'
+import { useFeedStore } from './feedStore'
+
+// Provisional weight for asking about a fact (likes are 3, shares 2).
+const POINTS_ASK = 2
+// The server rejects histories over 40 turns; the full thread stays on screen,
+// only the recent part is sent. Even, so it always starts on a user turn.
+const MAX_HISTORY_SENT = 20
 
 export type ChatStatus = 'idle' | 'sending' | 'error'
 
@@ -35,7 +43,7 @@ interface ChatStore {
   // The payload of the last failed send per fact, so retry re-sends exactly it
   pendingRetry: Record<string, { history: ChatMessage[]; message: string } | undefined>
   suggestions: Record<string, SuggestionsState>
-  send: (fact: Fact, message: string) => void
+  send: (fact: Fact, message: string, fromSuggestion?: boolean) => void
   retry: (fact: Fact) => void
   setDraft: (factId: string, draft: string) => void
   fetchSuggestions: (fact: Fact, history: ChatMessage[]) => void
@@ -52,17 +60,18 @@ export const useChatStore = create<ChatStore>()((set, get) => {
     }))
   }
 
-  async function dispatch(fact: Fact, history: ChatMessage[], message: string) {
+  async function dispatch(fact: Fact, history: ChatMessage[], message: string, fromSuggestion = false) {
     patchThread(fact.id, { status: 'sending' })
     // turn_number is what §8.3's cost model needs: history is resent every
     // turn, so cost per conversation grows with depth, not just count.
-    track('dive_deeper_message', { fact_id: fact.id, turn_number: history.length / 2 + 1 })
+    track('dive_deeper_message', { fact_id: fact.id, turn_number: history.length / 2 + 1, from_suggestion: fromSuggestion })
     try {
       const reply = await postChatMessage({
         fact: { text: fact.text, categorySlug: fact.categorySlug },
-        history,
+        history: history.slice(-MAX_HISTORY_SENT),
         message,
       })
+      AccessibilityInfo.announceForAccessibility(reply)
       set((s) => ({ pendingRetry: { ...s.pendingRetry, [fact.id]: undefined } }))
       patchThread(fact.id, {
         status: 'idle',
@@ -97,7 +106,7 @@ export const useChatStore = create<ChatStore>()((set, get) => {
     pendingRetry: {},
     suggestions: {},
 
-    send: (fact, message) => {
+    send: (fact, message, fromSuggestion = false) => {
       const text = message.trim()
       const thread = get().threads[fact.id] ?? EMPTY_THREAD
       if (!text || thread.status === 'sending') return
@@ -106,9 +115,12 @@ export const useChatStore = create<ChatStore>()((set, get) => {
       const history = get().pendingRetry[fact.id]
         ? thread.messages.slice(0, thread.messages.length - 1)
         : thread.messages
+      // F15: the first question about a fact this session is an interest signal.
+      // An empty thread means first; a failed first send leaves one message.
+      if (thread.messages.length === 0) useFeedStore.getState().recordEngagement(fact, POINTS_ASK)
       set((s) => ({ pendingRetry: { ...s.pendingRetry, [fact.id]: undefined } }))
       patchThread(fact.id, { draft: '' })
-      dispatch(fact, history, text)
+      dispatch(fact, history, text, fromSuggestion)
     },
 
     retry: (fact) => {
@@ -127,7 +139,7 @@ export const useChatStore = create<ChatStore>()((set, get) => {
       try {
         const items = await postSuggestions({
           fact: { text: fact.text, categorySlug: fact.categorySlug },
-          history,
+          history: history.slice(-MAX_HISTORY_SENT),
         })
         // Re-checked after the await: the reader can tap a chip while this
         // request is still in flight, and the reply landing must not put a

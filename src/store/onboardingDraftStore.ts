@@ -3,20 +3,26 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { EMPTY_ANSWERS, updateAnswers, type OnboardingAnswers } from '../onboarding/questionFlow'
 
-// Separate from spark-store: reviewing this flow never completes onboarding,
-// changes the feed, sends analytics, or submits a user's example as a fact.
+// Separate from spark-store. Answers never change the feed, and a user's
+// example is never sent anywhere or submitted as a fact. App.tsx stamps
+// completedAt when the person leaves the review screen (O16, O20); Settings
+// reads and writes dailyMinutes here (O12).
 type DraftStore = {
   answers: OnboardingAnswers
+  completedAt: number | null
   hydrated: boolean
   update: (patch: Partial<OnboardingAnswers>) => void
+  complete: () => void
 }
 export const useOnboardingDraft = create<DraftStore>()(persist((set) => ({
   answers: EMPTY_ANSWERS,
+  completedAt: null,
   hydrated: false,
   update: patch => set(state => ({ answers: updateAnswers(state.answers, patch) })),
+  complete: () => set({ completedAt: Date.now() }),
 }), {
   name: 'spark-onboarding-draft-v1',
   storage: createJSONStorage(() => AsyncStorage),
-  partialize: state => ({ answers: state.answers }),
+  partialize: state => ({ answers: state.answers, completedAt: state.completedAt }),
   onRehydrateStorage: () => () => useOnboardingDraft.setState({ hydrated: true }),
 }))

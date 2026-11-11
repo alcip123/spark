@@ -16,7 +16,7 @@ interface UiStore {
   // yank the fact out from under an open conversation.
   diveDeeperFact: Fact | null
   setActiveTab: (tab: Tab) => void
-  openDiveDeeper: () => void
+  openDiveDeeper: (fact?: Fact) => void
   setCurrentVisibleFact: (fact: Fact | null) => void
 }
 
@@ -25,7 +25,8 @@ export const useUiStore = create<UiStore>()((set) => ({
   currentVisibleFact: null,
   diveDeeperFact: null,
   setActiveTab: (tab) => set({ activeTab: tab }),
-  openDiveDeeper: () =>
-    set((s) => ({ diveDeeperFact: s.currentVisibleFact ?? s.diveDeeperFact })),
+  // A given fact (a saved one, from the library) wins over the feed's.
+  openDiveDeeper: (fact) =>
+    set((s) => ({ diveDeeperFact: fact ?? s.currentVisibleFact ?? s.diveDeeperFact })),
   setCurrentVisibleFact: (fact) => set({ currentVisibleFact: fact }),
 }))

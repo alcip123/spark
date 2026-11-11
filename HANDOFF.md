@@ -1,5 +1,11 @@
 # HANDOFF — Spark onboarding (portal → Rook) checkpoint
 
+**Build note (B11), November 11, 2026:** any build that does not load from a dev server
+(preview, production, TestFlight) must set `EXPO_PUBLIC_API_BASE_URL` to a reachable
+`spark-server`. Without it Dive Deeper shows "Dive Deeper isn't available in this build."
+and no analytics events are sent. `eas.json` sets no such value today; where the server
+runs is still an open decision (DEC-4 in `../SPARK_SPEC_AND_BUILD_PROMPT.md`).
+
 **Planning reset, October 28, 2026:** The prototype now stops at the shark welcome;
 Get started is inactive. All later onboarding steps are disconnected from the active
 flow and persistence, and saved as reference snapshots. The selected future graphic

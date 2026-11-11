@@ -36,12 +36,19 @@ import { ThinkingSparkMark } from './diveDeeper/ThinkingSparkMark'
 import { TypewriterText } from './diveDeeper/TypewriterText'
 import { TypingWaveform } from './diveDeeper/TypingWaveform'
 import { EMPTY_SUGGESTIONS, EMPTY_THREAD, useChatStore } from '../store/chatStore'
+import { API_BASE_URL } from '../lib/api'
 import { useUiStore } from '../store/uiStore'
 import { colors, layout, radii, spacing, typography } from '../theme'
 
 // Stagger between suggestion chips fading in, so a batch that arrived at
 // once still reads as "being generated" one after another.
 const SUGGESTION_STAGGER_MS = 150
+
+// D08 (first step): shown when the suggestion request fails, so the reader
+// never faces an empty box with no way in.
+const FALLBACK_STARTERS = ['Why is that?', 'What makes this surprising?', 'Explain it simply']
+// The server rejects messages over 1000 characters.
+const MAX_MESSAGE_CHARS = 500
 
 const ENTRANCE_EASING = Easing.bezier(0.16, 1, 0.3, 1)
 const CARD_EASING = Easing.bezier(0.22, 1, 0.36, 1)
@@ -184,6 +191,14 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
 
   const { messages, status, draft } = thread
   const hasStartedChat = messages.length > 0
+  // No server address at all (a release build without EXPO_PUBLIC_API_BASE_URL):
+  // say so instead of failing on every send.
+  const available = !!API_BASE_URL
+  const canSend = draft.trim().length > 0 && status !== 'sending'
+  const chips = !available ? []
+    : suggestions.items.length > 0 ? suggestions.items
+    : suggestions.status === 'error' && !hasStartedChat ? FALLBACK_STARTERS
+    : []
 
   function handleSend() {
     if (!fact) return
@@ -255,16 +270,18 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
             <Text style={diveDeeperTypography.h2}>{fact.text}</Text>
           </GlassPanel>
 
-          {suggestions.items.length > 0 && status !== 'sending' && (
+          {chips.length > 0 && status !== 'sending' && (
             <View style={styles.suggestionRow}>
-              {suggestions.items.map((question, i) => (
+              {chips.map((question, i) => (
                 <Animated.View key={question} entering={FadeIn.duration(320).delay(i * SUGGESTION_STAGGER_MS)}>
                   <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel={question}
                     onPress={() => {
                       // Dismiss first: send() triggers the reply, and the
                       // effect that re-fetches suggestions runs when it lands.
                       dismissSuggestions(fact.id)
-                      send(fact, question)
+                      send(fact, question, true)
                     }}
                     hitSlop={4}
                   >
@@ -302,15 +319,24 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
           ))}
           {status === 'sending' && <ThinkingSparkMark />}
           {status === 'error' && (
-            <PressableScale onPress={() => retry(fact)} hitSlop={8} style={styles.retryButton}>
+            <PressableScale onPress={() => retry(fact)} hitSlop={8} accessibilityRole="button" style={styles.retryButton}>
               <Text style={[diveDeeperTypography.caption, { color: diveDeeperColors.accent }]}>
-                Couldn't get a response — tap to retry
+                Couldn't get a response. Check your connection, then tap to retry.
               </Text>
             </PressableScale>
           )}
         </ScrollView>
 
+        {!available ? (
+          <Text style={[diveDeeperTypography.caption, styles.notice, { paddingBottom: insets.bottom + spacing.lg }]}>
+            Dive Deeper isn't available in this build.
+          </Text>
+        ) : (
         <Animated.View style={[styles.column, cardStyle]}>
+          {/* An AI answer is not a verified source; say so wherever one can be asked for. */}
+          <Text style={[diveDeeperTypography.caption, styles.notice]}>
+            Answers are AI-generated and can be wrong.
+          </Text>
           <GlassPanel style={styles.inputRow}>
             <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom - spacing.sm : 0 }}>
               <View style={styles.inputInner}>
@@ -323,13 +349,16 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
                   onSubmitEditing={handleSend}
                   returnKeyType="send"
                   editable={status !== 'sending'}
+                  maxLength={MAX_MESSAGE_CHARS}
                 />
                 <PressableScale
                   onPress={handleSend}
+                  disabled={!canSend}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Send"
-                  style={styles.sendButton}
+                  accessibilityState={{ disabled: !canSend }}
+                  style={[styles.sendButton, !canSend && { opacity: 0.45 }]}
                 >
                   <SendIcon size={20} color={diveDeeperColors.textPrimary} />
                 </PressableScale>
@@ -338,6 +367,7 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
             </View>
           </GlassPanel>
         </Animated.View>
+        )}
 
         <Animated.View style={keyboardSpacerStyle} />
       </View>
@@ -449,6 +479,11 @@ const styles = StyleSheet.create({
     marginLeft: spacing.md,
     minHeight: 44,
     justifyContent: 'center',
+  },
+  notice: {
+    textAlign: 'center',
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
   },
   inputRow: {
     marginHorizontal: spacing.lg,

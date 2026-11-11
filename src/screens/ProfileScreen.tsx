@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
-import { FlatList, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { track } from '../lib/analytics'
+import { shareFact } from '../lib/shareFact'
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CollectionEditorSheet, SaveFactSheet, TextAction } from '../components/CollectionSheets'
 import { BookmarkIcon } from '../components/icons/BookmarkIcon'
 import { ShareIcon } from '../components/icons/ShareIcon'
+import { SparkMark } from '../components/icons/SparkMark'
 import { PressableScale } from '../components/PressableScale'
 import { DOCK_HEIGHT } from '../constants/layout'
 import { categories } from '../data/categories'
@@ -12,7 +15,7 @@ import type { SavedFact } from '../store/bookmarkState'
 import { colors, layout, radii, spacing, typography } from '../theme'
 import type { Fact } from '../types'
 
-export function ProfileScreen() {
+export function ProfileScreen({ onDiveDeeper }: { onDiveDeeper: (fact: Fact) => void }) {
   const insets = useSafeAreaInsets()
   const savedFacts = useBookmarkStore(s => s.savedFacts)
   const collections = useBookmarkStore(s => s.collections)
@@ -40,6 +43,10 @@ export function ProfileScreen() {
     ...collections.map(c => ({ id: c.id, name: c.name, count: c.factIds.length })),
   ]
   const title = activeCollection?.name ?? (filter === 'unfiled' ? 'Unfiled facts' : 'All saved')
+  // Once per visit to the tab: evidence that kept facts are come back to.
+  useEffect(() => {
+    if (ready) track('library_opened', { saved_count: Object.keys(useBookmarkStore.getState().savedFacts).length })
+  }, [ready])
 
   if (!ready) return <View style={[styles.page, styles.empty]}><Text style={typography.body}>Loading saved facts…</Text></View>
 
@@ -81,7 +88,10 @@ export function ProfileScreen() {
           <Text selectable style={typography.bodyLg}>{item.fact.text}</Text>
           <View style={styles.cardFooter}>
             <Text numberOfLines={2} style={[typography.caption, { flex: 1 }]}>{collections.filter(c => c.factIds.includes(item.fact.id)).map(c => c.name).join(' · ') || 'All saved'}</Text>
-            <PressableScale pressedScale={0.96} onPress={() => Share.share({ message: item.fact.text })} accessibilityRole="button" accessibilityLabel="Share saved fact" style={styles.iconButton}>
+            <PressableScale pressedScale={0.96} onPress={() => onDiveDeeper(item.fact)} accessibilityRole="button" accessibilityLabel="Dive deeper into this fact" style={styles.iconButton}>
+              <SparkMark size={20} color={colors.accentText} />
+            </PressableScale>
+            <PressableScale pressedScale={0.96} onPress={() => shareFact(item.fact, 'library')} accessibilityRole="button" accessibilityLabel="Share saved fact" style={styles.iconButton}>
               <ShareIcon size={20} color={colors.textSecondary} />
             </PressableScale>
             <PressableScale pressedScale={0.96} onPress={() => setOrganizingFact(item.fact)} accessibilityRole="button" accessibilityLabel="Organize saved fact" style={styles.iconButton}>

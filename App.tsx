@@ -11,7 +11,8 @@ import { useEffect, useState } from 'react'
 import { BackHandler, Modal, View } from 'react-native'
 import Animated, { FadeInUp, ReduceMotion } from 'react-native-reanimated'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { initAnalytics } from './src/lib/analytics'
+import { initAnalytics, track } from './src/lib/analytics'
+import { useOnboardingDraft } from './src/store/onboardingDraftStore'
 import { AnimatedSplash, REVEAL_DELAY_MS } from './src/components/AnimatedSplash'
 import { BottomDock } from './src/components/BottomDock'
 import { DiveDeeperScreen } from './src/screens/DiveDeeperScreen'
@@ -22,6 +23,7 @@ import { SettingsScreen } from './src/screens/SettingsScreen'
 import { useFeedStore } from './src/store/feedStore'
 import { useUiStore } from './src/store/uiStore'
 import { colors, colorScheme } from './src/theme'
+import type { Fact } from './src/types'
 
 // Keep the native splash up until AnimatedSplash has mounted and can take
 // over seamlessly (it renders the same logo at the same size/position).
@@ -46,7 +48,43 @@ export default function App() {
   const [diveDeeperVisible, setDiveDeeperVisible] = useState(false)
   const [splashDone, setSplashDone] = useState(false)
   const [previewRequested, setPreviewRequested] = useState(false)
-  const showOnboarding = ONBOARDING_PREVIEW || previewRequested || !onboardingComplete
+  // A preview is a design tool: it records nothing and completes nothing.
+  const previewing = ONBOARDING_PREVIEW || previewRequested
+  const showOnboarding = previewing || !onboardingComplete
+  // True only in the session where onboarding was just finished: shows the
+  // swipe hint (O21). Deliberately not persisted.
+  const [justOnboarded, setJustOnboarded] = useState(false)
+
+  // D01: from the dock (the fact on screen) or a library row (that saved fact).
+  function showDiveDeeper(fact?: Fact) {
+    const target = fact ?? useUiStore.getState().currentVisibleFact
+    if (target) track('dive_deeper_opened', { fact_id: target.id, entry: fact ? 'library' : 'dock' })
+    openDiveDeeper(fact)
+    setDiveDeeperVisible(true)
+  }
+
+  // O20: the review screen's "Start exploring". A preview only closes itself
+  // and writes nothing; a real first run commits and hands over to the feed.
+  function finishOnboarding() {
+    if (previewRequested) return setPreviewRequested(false)
+    if (ONBOARDING_PREVIEW) return
+    const { answers, complete } = useOnboardingDraft.getState()
+    complete()
+    // DEC-2: multiple-choice answers only. The typed example is never sent.
+    track('onboarding_completed', {
+      goals: answers.goals.join(','),
+      source: answers.discovery,
+      familiarity: answers.knowledge,
+      daily_minutes: answers.dailyMinutes,
+      widget: answers.widgetPreference,
+      gave_example: answers.example.trim().length > 0,
+    })
+    // The person is already in the app: go straight to the feed rather than
+    // replaying the launch splash over it.
+    setSplashDone(true)
+    setJustOnboarded(true)
+    useFeedStore.getState().setOnboardingComplete(true)
+  }
 
   // Two independent async-readiness checks (font loading + Zustand/AsyncStorage
   // hydration) gate the first real render. Rendering before hydration finishes
@@ -82,26 +120,27 @@ export default function App() {
             entering={showOnboarding ? undefined : FadeInUp.duration(600).delay(REVEAL_DELAY_MS).reduceMotion(ReduceMotion.System)}
             style={{ flex: 1 }}
           >
+            {/* Real onboarding is measured too (DEC-1): without this a person
+                who leaves mid-flow would never be sent or counted. */}
+            {!previewing && <StartAnalytics />}
             {!showOnboarding ? (
               <>
-                <MainAppAnalytics />
                 {/* Home stays mounted (hidden, not unmounted) so FlatList scroll
                     position and feed state survive tab switches. */}
                 <View style={{ flex: 1, display: activeTab === 'home' ? 'flex' : 'none' }}>
-                  <FeedScreen onOpenSettings={() => setSettingsVisible(true)} />
+                  <FeedScreen onOpenSettings={() => setSettingsVisible(true)}
+                    showIntro={justOnboarded} onDismissIntro={() => setJustOnboarded(false)} />
                 </View>
-                {activeTab === 'profile' && <ProfileScreen />}
+                {activeTab === 'profile' && <ProfileScreen onDiveDeeper={showDiveDeeper} />}
                 <BottomDock
                   activeTab={activeTab}
                   onSelectTab={setActiveTab}
-                  onDiveDeeper={() => {
-                    openDiveDeeper()
-                    setDiveDeeperVisible(true)
-                  }}
+                  onDiveDeeper={() => showDiveDeeper()}
                 />
               </>
             ) : (
-              <FirstLaunchFlow />
+              <FirstLaunchFlow onComplete={finishOnboarding}
+                onStepViewed={previewing ? undefined : (step) => track('onboarding_step_viewed', { step })} />
             )}
           </Animated.View>
         )}
@@ -129,8 +168,8 @@ export default function App() {
   )
 }
 
-// Mount only with the real app, never with the design-only onboarding preview.
-function MainAppAnalytics() {
+// Mounted for the real app and real onboarding, never for the onboarding preview.
+function StartAnalytics() {
   useEffect(() => { initAnalytics() }, [])
   return null
 }

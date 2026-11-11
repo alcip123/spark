@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { EMPTY_ANSWERS, canContinue, nextQuestion, previousQuestion, updateAnswers } from '../src/onboarding/questionFlow'
+import { EMPTY_ANSWERS, canContinue, isComplete, nextQuestion, previousQuestion, updateAnswers } from '../src/onboarding/questionFlow'
 
 assert.equal(canContinue('goals', EMPTY_ANSWERS), false)
 let answers = updateAnswers(EMPTY_ANSWERS, { goals: ['learn'], discovery: 'YouTube', knowledge: 'new', dailyMinutes: 5 })
@@ -21,4 +21,12 @@ assert.equal(previousQuestion('goals', answers), 'welcome')
 assert.equal(nextQuestion('widget', answers), 'summary')
 assert.equal(nextQuestion('summary', answers), 'goals')
 assert.deepEqual(EMPTY_ANSWERS.goals, [])
-console.log('PASS: validation, all knowledge branches, back navigation, stale-example cleanup, optional widget choice.')
+// Completion (O20): every shown step answered; the example only counts on its branch.
+assert.equal(isComplete(EMPTY_ANSWERS), false)
+assert.equal(isComplete(answers), false) // widget unanswered
+const done = updateAnswers(answers, { widgetPreference: 'later' })
+assert.equal(isComplete(done), true)
+assert.equal(isComplete(updateAnswers(done, { example: '  ' })), false)
+assert.equal(isComplete(updateAnswers(done, { knowledge: 'new' })), true) // example cleared, not required
+assert.equal(isComplete(updateAnswers(done, { goals: [] })), false)
+console.log('PASS: validation, all knowledge branches, back navigation, stale-example cleanup, optional widget choice, completion rule.')

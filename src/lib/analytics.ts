@@ -17,7 +17,13 @@ export type EventName =
   | 'fact_viewed'
   | 'fact_liked'
   | 'fact_unliked'
+  // The share sheet was opened — not that anything was sent.
   | 'fact_shared'
+  // The platform confirmed a share. iOS only; Android doesn't report it.
+  | 'fact_share_completed'
+  | 'fact_saved'
+  | 'fact_unsaved'
+  | 'library_opened'
   | 'fact_expanded'
   | 'feed_tab_changed'
   | 'topic_selected'
@@ -82,6 +88,17 @@ async function loadAnonId(): Promise<string> {
   return fresh
 }
 
+const sessionEndListeners = new Set<() => void>()
+
+/**
+ * Runs `listener` just before a session closes, so anything it tracks lands
+ * in that session and in its final send. Returns an unsubscribe function.
+ */
+export function onSessionEnd(listener: () => void): () => void {
+  sessionEndListeners.add(listener)
+  return () => { sessionEndListeners.delete(listener) }
+}
+
 /**
  * Starts the flush timer and records app_open. Safe to call more than once.
  */
@@ -97,6 +114,8 @@ export function initAnalytics(): void {
   // from the background never gets another chance.
   AppState.addEventListener('change', (state) => {
     if (state === 'background' || state === 'inactive') {
+      // Last word for the ending session, before it is closed and sent.
+      sessionEndListeners.forEach((listener) => listener())
       track('session_end')
       void flush()
       // A return to foreground is a new session for retention purposes.

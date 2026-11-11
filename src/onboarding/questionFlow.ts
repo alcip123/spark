@@ -38,6 +38,11 @@ export function canContinue(step: QuestionStep, answers: OnboardingAnswers) {
     case 'summary': return true
   }
 }
+/** The rule for leaving onboarding: every step the chosen branch shows has an answer. */
+export function isComplete(answers: OnboardingAnswers) {
+  return (['goals', 'discovery', 'knowledge', 'routine', 'widget'] as const).every(step => canContinue(step, answers))
+    && (answers.knowledge === 'new' || canContinue('example', answers))
+}
 export function nextQuestion(step: QuestionStep, answers: OnboardingAnswers): QuestionStep {
   switch (step) {
     case 'goals': return 'discovery'

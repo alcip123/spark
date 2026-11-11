@@ -3,7 +3,9 @@ import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, Te
 import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBookmarkStore } from '../store/bookmarkStore'
-import type { FactCollection } from '../store/bookmarkState'
+import { POINTS_SAVE, type FactCollection } from '../store/bookmarkState'
+import { useFeedStore } from '../store/feedStore'
+import { track } from '../lib/analytics'
 import { colors, layout, radii, spacing, typography } from '../theme'
 import type { Fact } from '../types'
 import Svg, { Path } from 'react-native-svg'
@@ -113,7 +115,12 @@ export function SaveFactSheet({ fact, onClose, onSelect, sourceId }: { fact: Fac
           <View style={[styles.checkbox, checked && styles.checked]}><Text style={{ color: colors.onAccent }}>{checked ? '\u2713' : ''}</Text></View>
         </PressableScale>
       })}
-      {!onSelect && <TextAction label="Remove from saved" onPress={() => { removeFact(fact.id); onClose() }} />}
+      {!onSelect && <TextAction label="Remove from saved" onPress={() => {
+        removeFact(fact.id)
+        useFeedStore.getState().recordEngagement(fact, -POINTS_SAVE)
+        track('fact_unsaved', { fact_id: fact.id, category: fact.categorySlug, entry: 'library' })
+        onClose()
+      }} />}
     </ScrollView>}
   </LibrarySheet>
 }

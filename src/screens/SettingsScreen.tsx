@@ -4,7 +4,9 @@ import { HeartIcon } from '../components/icons/HeartIcon'
 import { PressableScale } from '../components/PressableScale'
 import { CategoryPicker } from '../components/CategoryPicker'
 import allFacts from '../data/facts.json'
+import { MINUTES } from '../onboarding/questionFlow'
 import { useFeedStore } from '../store/feedStore'
+import { useOnboardingDraft } from '../store/onboardingDraftStore'
 import { colors, layout, radii, spacing, typography } from '../theme'
 import type { Fact, TextSize } from '../types'
 
@@ -28,6 +30,8 @@ export function SettingsScreen({ onClose, onPreviewOnboarding }: SettingsScreenP
   const setTextSize = useFeedStore((s) => s.setTextSize)
   const likedFactIds = useFeedStore((s) => s.likedFactIds)
   const toggleLike = useFeedStore((s) => s.toggleLike)
+  const dailyMinutes = useOnboardingDraft((s) => s.answers.dailyMinutes)
+  const updateOnboarding = useOnboardingDraft((s) => s.update)
 
   function toggleCategory(slug: string) {
     setPreferredCategories(
@@ -92,6 +96,37 @@ export function SettingsScreen({ onClose, onPreviewOnboarding }: SettingsScreenP
             )
           })}
         </View>
+
+        {/* O12: shows and edits the onboarding answer. A stored number only —
+            no timer, limit or reminder hangs off it. */}
+        <Text style={[typography.caption, styles.sectionLabel]}>DAILY GOAL</Text>
+        <View style={[styles.segmentedControl, { marginBottom: spacing.sm }]}>
+          {MINUTES.map((minutes) => {
+            const isActive = dailyMinutes === minutes
+            return (
+              <PressableScale
+                key={minutes}
+                onPress={() => updateOnboarding({ dailyMinutes: minutes })}
+                accessibilityRole="button"
+                accessibilityLabel={`${minutes} minutes a day`}
+                accessibilityState={{ selected: isActive }}
+                style={[styles.segment, isActive && styles.segmentActive]}
+              >
+                <Text
+                  style={[
+                    typography.body,
+                    { fontSize: 14, color: isActive ? colors.onAccent : colors.textPrimary },
+                  ]}
+                >
+                  {minutes} min
+                </Text>
+              </PressableScale>
+            )
+          })}
+        </View>
+        <Text style={[typography.body, { fontSize: 14, color: colors.textSecondary, marginBottom: spacing.md }]}>
+          A goal to enjoy, not a timer to race.
+        </Text>
 
         <Text style={[typography.caption, styles.sectionLabel]}>FAVORITE TOPICS</Text>
         <Text style={[typography.body, { fontSize: 14, color: colors.textSecondary, marginBottom: spacing.sm }]}>

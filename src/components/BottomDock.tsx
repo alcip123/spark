@@ -19,7 +19,8 @@ const TABS: { tab: Tab; label: string; size?: number; Icon: (props: { size?: num
   // Scaled with the 44pt -> 58pt Dive Deeper button so the mark keeps the
   // same proportion inside its circle.
   { tab: 'diveDeeper', label: 'Dive Deeper', size: 34, Icon: SparkMark },
-  { tab: 'profile', label: 'Profile', Icon: ProfileIcon },
+  // Announced as what the tab holds; the icon and tab id are unchanged (DEC-8).
+  { tab: 'profile', label: 'Saved facts', Icon: ProfileIcon },
 ]
 
 interface BottomDockProps {

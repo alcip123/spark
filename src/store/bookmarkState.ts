@@ -2,6 +2,9 @@ import type { StateCreator } from 'zustand'
 import type { Fact } from '../types'
 
 export const DEFAULT_COLLECTION_ID = 'spark-funnest-facts'
+// F15, provisional: keeping a fact counts as much as liking it. Callers add
+// this on save and take it back on unsave, so toggling can't farm weight.
+export const POINTS_SAVE = 3
 
 function withDefault(collections: FactCollection[], factIds: string[] = []) {
   if (collections.some(c => c.id === DEFAULT_COLLECTION_ID)) return collections.map(c => c.id === DEFAULT_COLLECTION_ID && c.name === 'Funnest Facts' ? { ...c, name: 'Funniest Facts' } : c)

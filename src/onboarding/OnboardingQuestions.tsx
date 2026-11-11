@@ -73,7 +73,7 @@ function Answers({ step, answers, update, compact, onInputFocus }: {
         <Choice label="Maybe later" compact={compact} selected={answers.widgetPreference === 'later'}
           onPress={() => update({ widgetPreference: 'later' })} />
       </View>
-      <Text style={styles.gentleNote}>Home Screen setup will be available in the installed Spark app.</Text>
+      <Text style={styles.gentleNote}>The widget isn’t ready yet. This just tells us you’d like one.</Text>
     </View>
     case 'summary': return <View style={styles.summary}>
       <Text style={styles.summaryNumber}>{answers.dailyMinutes}</Text>
@@ -85,9 +85,9 @@ function Answers({ step, answers, update, compact, onInputFocus }: {
   }
 }
 
-export function OnboardingQuestions({ step, answers, update, onBack, onContinue }: {
+export function OnboardingQuestions({ step, answers, update, onBack, onContinue, onReview }: {
   step: QuestionStep; answers: OnboardingAnswers; update: (patch: Partial<OnboardingAnswers>) => void
-  onBack: () => void; onContinue: () => void
+  onBack: () => void; onContinue: () => void; onReview: () => void
 }) {
   const { height, fontScale } = useWindowDimensions()
   const insets = useSafeAreaInsets()
@@ -128,11 +128,15 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue 
       </View>
     </View>
     <View style={[styles.footer, compact && { paddingBottom: 14, paddingTop: 8 }]}>
-      <PopButton label={step === 'summary' ? 'Review my answers' : step === 'widget' ? 'Finish setup' : 'Continue'}
+      <PopButton label={step === 'summary' ? 'Start exploring' : step === 'widget' ? 'Finish setup' : 'Continue'}
         onPress={onContinue} disabled={!valid} fullWidth labelSize={22}
         backgroundColor={sharkWelcome.accent} pressedBackgroundColor="#757575"
         textColor={sharkWelcome.onAccent} pressedTextColor="#DDDDDD" />
-      <Text style={styles.footerNote}>{!valid ? step === 'example' ? 'Add your fact to continue' : 'Choose an answer to continue' : 'Made for your curiosity'}</Text>
+      {step === 'summary'
+        ? <Pressable accessibilityRole="button" onPress={onReview} style={styles.reviewLink}>
+            <Text style={styles.reviewLabel}>Review my answers</Text>
+          </Pressable>
+        : <Text style={styles.footerNote}>{!valid ? step === 'example' ? 'Add your fact to continue' : 'Choose an answer to continue' : 'Made for your curiosity'}</Text>}
     </View>
   </KeyboardAvoidingView>
 }
@@ -176,4 +180,6 @@ const styles = StyleSheet.create({
   summaryWidget: { ...typography.caption, color: sharkWelcome.accent, marginTop: 20 },
   footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20 },
   footerNote: { ...typography.caption, fontSize: 11, color: '#716B80', textAlign: 'center', marginTop: 14 },
+  reviewLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  reviewLabel: { ...typography.caption, color: sharkWelcome.accent },
 })

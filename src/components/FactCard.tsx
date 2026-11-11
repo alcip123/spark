@@ -1,6 +1,6 @@
 import { memo, useRef, useState, type ComponentRef } from 'react'
 import * as Haptics from 'expo-haptics'
-import { Platform, Pressable, Share, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DOCK_HEIGHT } from '../constants/layout'
 import Animated, {
@@ -16,6 +16,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import { track } from '../lib/analytics'
+import { shareFact } from '../lib/shareFact'
 import { useFeedStore } from '../store/feedStore'
 import { colors, layout, spacing, typography } from '../theme'
 import type { Fact, TextSize } from '../types'
@@ -34,7 +35,6 @@ const TEXT_SIZE_PT: Record<TextSize, number> = {
 
 // Engagement points feeding the personalization weights in useFeed
 const POINTS_LIKE = 3
-const POINTS_SHARE = 2
 const LIKE_PURPLE = '#8B5CF6'
 const CELEBRATION_SIZE = 132
 const ACTION_ICON_SIZE = 40
@@ -200,9 +200,7 @@ export const FactCard = memo(function FactCard({ fact, textSize, index, scrollY,
   }
 
   function handleShare() {
-    recordEngagement(fact, POINTS_SHARE)
-    track('fact_shared', { fact_id: fact.id, category: fact.categorySlug })
-    Share.share({ message: fact.text })
+    shareFact(fact, 'feed')
   }
 
   return (
@@ -275,7 +273,7 @@ export const FactCard = memo(function FactCard({ fact, textSize, index, scrollY,
           accessibilityState={{ selected: saved, disabled: !bookmarksReady }}
           style={styles.actionButton}
         >
-          <View pointerEvents="none"><BookmarkIcon gradient={saved} size={ACTION_ICON_SIZE} color="#000000" filled={saved} /></View>
+          <View pointerEvents="none"><BookmarkIcon gradient={saved} size={ACTION_ICON_SIZE} color={colors.textPrimary} filled={saved} /></View>
         </PressableScale>
       </View>
     </View>

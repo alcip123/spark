@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type FlatListProps } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -9,7 +9,7 @@ import { SparkMark } from '../components/icons/SparkMark'
 import { PressableScale } from '../components/PressableScale'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { useFeed } from '../hooks/useFeed'
-import { track } from '../lib/analytics'
+import { onSessionEnd, track } from '../lib/analytics'
 import { useFeedStore } from '../store/feedStore'
 import { useUiStore } from '../store/uiStore'
 import { colors, layout, spacing, typography } from '../theme'
@@ -18,7 +18,7 @@ import { useBookmarkStore } from '../store/bookmarkStore'
 import { SaveToast } from '../components/SaveToast'
 import { UnsaveToast } from '../components/UnsaveToast'
 import { SaveFactSheet } from '../components/CollectionSheets'
-import { DEFAULT_COLLECTION_ID } from '../store/bookmarkState'
+import { DEFAULT_COLLECTION_ID, POINTS_SAVE } from '../store/bookmarkState'
 import * as Haptics from 'expo-haptics'
 import { FirstFeedHint } from '../onboarding/FirstFeedHint'
 
@@ -56,16 +56,20 @@ export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }
     const current = useBookmarkStore.getState()
     if (current.savedFacts[fact.id]) {
       current.removeFact(fact.id)
+      recordEngagement(fact, -POINTS_SAVE)
+      track('fact_unsaved', { fact_id: fact.id, category: fact.categorySlug, entry: 'feed' })
       setSaveNotice(null)
       setUnsaveNotice(value => value + 1)
       return
     }
     saveFact(fact)
+    recordEngagement(fact, POINTS_SAVE)
+    track('fact_saved', { fact_id: fact.id, category: fact.categorySlug })
     setUnsaveNotice(0)
     const store = useBookmarkStore.getState()
     const folder = store.collections.find(c => c.id === DEFAULT_COLLECTION_ID)
     setSaveNotice(previous => ({ id: (previous?.id ?? 0) + 1, folder: folder?.name ?? 'Funniest Facts', folderId: DEFAULT_COLLECTION_ID, fact }))
-  }, [saveFact])
+  }, [saveFact, recordEngagement])
 
   // Drives each card's settle-in depth effect (see FactCard) — one shared
   // scroll position, read by whichever cards are near the viewport.
@@ -88,6 +92,20 @@ export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }
   // dwell point only once per session.
   const current = useRef<{ id: string; slug: string; tags: string[]; since: number } | null>(null)
   const dwellCredited = useRef(new Set<string>())
+  // A view is normally reported when the next fact appears, so the last fact
+  // of a session never was. Report it as the session ends instead.
+  const reportedAtSessionEnd = useRef<string | null>(null)
+  useEffect(() => onSessionEnd(() => {
+    const fact = current.current
+    if (!fact || reportedAtSessionEnd.current === fact.id) return
+    const dwellMs = Date.now() - fact.since
+    track('fact_viewed', { fact_id: fact.id, category: fact.slug, dwell_ms: dwellMs, met_threshold: dwellMs >= DWELL_THRESHOLD_MS })
+    reportedAtSessionEnd.current = fact.id
+  }), [])
+  // Read through a ref: FlatList throws if onViewableItemsChanged changes
+  // identity, so the callback below must not depend on a prop.
+  const dismissIntro = useRef(onDismissIntro)
+  dismissIntro.current = onDismissIntro
   const onViewableItemsChanged = useCallback<NonNullable<FlatListProps<Fact>['onViewableItemsChanged']>>(
     ({ viewableItems }) => {
       const visible = viewableItems.find((t) => t.isViewable)
@@ -97,7 +115,8 @@ export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }
       const prev = current.current
       if (prev) {
         const dwellMs = Date.now() - prev.since
-        track('fact_viewed', {
+        // Already reported when the app went to the background: one view, one event.
+        if (reportedAtSessionEnd.current !== prev.id) track('fact_viewed', {
           fact_id: prev.id,
           category: prev.slug,
           dwell_ms: dwellMs,
@@ -116,9 +135,9 @@ export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }
       if (fact) recordSeen(fact.id)
       // Dive Deeper reads this to know which fact the chat is about
       useUiStore.getState().setCurrentVisibleFact(fact)
-      if (visible && (visible.index ?? 0) > 0) onDismissIntro?.()
+      if (visible && (visible.index ?? 0) > 0) dismissIntro.current?.()
     },
-    [recordEngagement, recordSeen, onDismissIntro]
+    [recordEngagement, recordSeen]
   )
 
   if (feed.length === 0) {
