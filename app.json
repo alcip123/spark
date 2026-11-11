@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "spark",
+    "name": "Spark",
     "slug": "spark",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -41,7 +41,8 @@
           }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-video"
     ],
     "extra": {
       "eas": {

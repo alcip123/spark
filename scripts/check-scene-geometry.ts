@@ -1,39 +1,43 @@
-// Run: npx tsx scripts/check-scene-geometry.ts
-// Smallest check that fails if the portal layout maths breaks.
 import assert from 'node:assert/strict'
-import { CTA_HEIGHT, computeSceneGeometry, roomLayerTransform, wallScale } from '../src/onboarding/sceneGeometry'
-
+import { WORLD, computeSceneGeometry, roomLayerTransform, wallScale } from '../src/onboarding/sceneGeometry'
 const devices = [
-  { name: 'small iPhone', width: 375, height: 667, insetTop: 20, insetBottom: 0 },
-  { name: 'iPhone 14', width: 390, height: 844, insetTop: 47, insetBottom: 34 },
-  { name: 'Pro Max', width: 430, height: 932, insetTop: 59, insetBottom: 34 },
-  { name: 'short Android', width: 360, height: 640, insetTop: 24, insetBottom: 0 },
-  { name: 'tablet', width: 820, height: 1180, insetTop: 24, insetBottom: 20 },
+  { width: 360, height: 640, insetTop: 24, insetBottom: 0 },
+  { width: 375, height: 667, insetTop: 20, insetBottom: 0 },
+  { width: 390, height: 844, insetTop: 47, insetBottom: 34 },
+  { width: 430, height: 932, insetTop: 59, insetBottom: 34 },
+  { width: 820, height: 1180, insetTop: 24, insetBottom: 20 },
 ]
-
-for (const d of devices) {
-  const g = computeSceneGeometry(d)
-  const bottom = d.height - d.insetBottom
-  assert.ok(g.portal.height / g.portal.width >= 1.09, `${d.name}: arch too flat`)
-  assert.ok(g.portal.width <= d.width * 0.76, `${d.name}: portal too wide`)
-  assert.ok(g.ctaTop + g.ctaHeight <= bottom, `${d.name}: CTA falls off the screen`)
-  assert.equal(g.ctaHeight, CTA_HEIGHT)
-  assert.ok(g.ctaHeight >= 44, `${d.name}: CTA below touch target`)
-
-  // Camera 0 maps the room onto the portal centre; camera 1 is the plain screen.
-  const c0 = roomLayerTransform(0, g, 0)
-  assert.ok(Math.abs(c0.scale - g.roomScale0) < 1e-9)
-  assert.ok(Math.abs(c0.translateY - (g.portal.cy - d.height / 2)) < 1e-9)
-  const c1 = roomLayerTransform(1, g, 0)
-  assert.ok(Math.abs(c1.scale - 1) < 1e-9 && c1.translateX === 0 && c1.translateY === 0)
-
-  // Wall: identity at 0, and the arch hole clears the whole viewport at 1.
-  assert.equal(wallScale(0, g), 1)
-  const halfW = (g.portal.width / 2) * wallScale(1, g)
-  const topY = g.portal.cy - (g.portal.height / 2) * wallScale(1, g)
-  assert.ok(halfW > d.width && topY < -d.height * 0.5, `${d.name}: frame doesn't leave the viewport`)
-
-  // Nearer layers grow more than farther ones.
-  assert.ok(roomLayerTransform(1, g, 1).scale > roomLayerTransform(1, g, 0.5).scale)
+for (const device of devices) for (const fontScale of [1, 1.5, 2]) {
+  const g = computeSceneGeometry({ ...device, fontScale })
+  assert.ok(g.ctaTop + g.ctaHeight <= g.height-device.insetBottom-23, 'CTA must stay in the safe area at large text sizes')
+  assert.ok(g.portal.height/g.portal.width >= 1.18-1e-9, 'Arch must keep its proportions')
+  assert.ok(g.ctaHeight >= 58)
+  for (let step=0; step<=100; step++) {
+    const c=step/100
+    const bg=roomLayerTransform(c,g,0)
+    let previousScale=0
+    for (const depth of [0,0.05,0.5,0.85]) {
+      const p=roomLayerTransform(c,g,depth)
+      assert.ok(Number.isFinite(p.scale) && p.scale>0, 'Camera must not cross a layer')
+      assert.ok(p.scale >= previousScale-1e-9, 'Nearer planes magnify more')
+      assert.equal(p.translateY,bg.translateY,'All planes share one optical axis')
+      previousScale=p.scale
+    }
+  }
+  const hero=roomLayerTransform(1,g,0.5)
+  const feet=hero.translateY + (WORLD.feetY-6-WORLD.height/2)*hero.scale
+  assert.ok(feet+20 <= g.contentTop,'Foreground UI must not displace Rook')
+  assert.ok(Math.abs(hero.scale-g.roomScale1)<1e-8)
+  // Every viewport corner must lie within the arch at arrival, including its
+  // curved crown. Checking only the bounding rectangle misses cream corners.
+  const scale=wallScale(1,g), radius=g.portal.width/2-8
+  for(const x of [0,g.width]) for(const y of [0,g.height]) {
+    const localX=g.portal.cx+(x-g.portal.cx)/scale
+    const localY=g.portal.cy+(y-g.cameraY)/scale
+    assert.ok(Math.abs(localX-g.portal.cx)<radius)
+    assert.ok(localY<g.portal.top+g.portal.height-8)
+    const arcY=g.portal.top+g.portal.width/2
+    if(localY<arcY) assert.ok((localX-g.portal.cx)**2+(localY-arcY)**2<radius**2,'Arch crown must clear screen corners')
+  }
 }
-console.log('scene geometry OK')
+console.log('Scene projection, mask coverage, grounding and large-text geometry OK (15 layouts × 101 camera positions)')

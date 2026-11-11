@@ -1,0 +1,429 @@
+{
+  "version": 1,
+  "historyId": "b833c8b8-79af-43de-b697-da2adae53efb",
+  "currentRevision": "2347394e-f857-4727-b479-9d8f56b18033",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "1d4f0c8ca2507b94fd7c9df709fff01416adbd51a0f922b9d6ed2f40129147d5",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\1d\\1d4f0c8ca2507b94fd7c9df709fff01416adbd51a0f922b9d6ed2f40129147d5"
+    },
+    "CLAUDE.md": {
+      "hash": "1d4f0c8ca2507b94fd7c9df709fff01416adbd51a0f922b9d6ed2f40129147d5",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\1d\\1d4f0c8ca2507b94fd7c9df709fff01416adbd51a0f922b9d6ed2f40129147d5"
+    },
+    "assets/fonts/Inter_400Regular.ttf": {
+      "hash": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\a4\\a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50"
+    },
+    "assets/fonts/Inter_500Medium.ttf": {
+      "hash": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\f1\\f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5"
+    },
+    "assets/fonts/Inter_600SemiBold.ttf": {
+      "hash": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\f3\\f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841"
+    },
+    "assets/fonts/Inter_700Bold.ttf": {
+      "hash": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\fb\\fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e"
+    },
+    "assets/music/vol-11.cues.json": {
+      "hash": "4926bd36b9b6e1e19ad9eb8e789e974b9b60ba934e337e29769ebeed4333dbbf",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\49\\4926bd36b9b6e1e19ad9eb8e789e974b9b60ba934e337e29769ebeed4333dbbf"
+    },
+    "assets/music-rms.js": {
+      "hash": "48748a28e548ff085df41aeb3b3fe8936c2379a80d90366bdefeef8c779161b7",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\48\\48748a28e548ff085df41aeb3b3fe8936c2379a80d90366bdefeef8c779161b7"
+    },
+    "assets/sfx/bong_001.ogg": {
+      "hash": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\d2\\d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+    },
+    "assets/sfx/card-slide-1.ogg": {
+      "hash": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\00\\006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690"
+    },
+    "assets/sfx/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/impactSoft_medium_004.ogg": {
+      "hash": "b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\b0\\b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca"
+    },
+    "assets/sfx/rollover2.ogg": {
+      "hash": "d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\d0\\d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e"
+    },
+    "assets/spark-mark.svg": {
+      "hash": "d6cd956de47532d8d7ab74894d0d0ec9535b5149311fd7bc9e5f524307de26e4",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\d6\\d6cd956de47532d8d7ab74894d0d0ec9535b5149311fd7bc9e5f524307de26e4"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "6d280cf68a4cd5437fceb701589b62527923c7fe614357c8712de6b7785b88b2",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\6d\\6d280cf68a4cd5437fceb701589b62527923c7fe614357c8712de6b7785b88b2"
+    },
+    "meta.json": {
+      "hash": "9fe28a8f02b0b7e09a549623f32fea72eeb62a3fdb745b576da281bf910706ae",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\9f\\9fe28a8f02b0b7e09a549623f32fea72eeb62a3fdb745b576da281bf910706ae"
+    },
+    "package.json": {
+      "hash": "8ec7d97ac5b5fe69dc83c7dc5a1d829a7d579d452ebd165f8d62a6138a870458",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\8e\\8ec7d97ac5b5fe69dc83c7dc5a1d829a7d579d452ebd165f8d62a6138a870458"
+    },
+    "assets/music/bed.mp3": {
+      "hash": "364a546834db4c0c2e3b3240eb6df03e98b7362230154b04c5c614442f6660d7",
+      "content": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\36\\364a546834db4c0c2e3b3240eb6df03e98b7362230154b04c5c614442f6660d7"
+    }
+  },
+  "revisions": {
+    "8805f73b-9e38-4d05-a6d9-102929bc5fd4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1792440832708,
+      "endedAt": 1792440832709,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\fc\\fcccd343272f764621a1a2c4cab218da59244e1ae3699a95e981b755e5548026",
+          "after": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\34\\34ae2e90e67baa3a5b296910a4c54f015f261d27a1f5ec2c0300b986e0162b43"
+        }
+      }
+    },
+    "3c17d1cb-10f9-4519-9e00-a5d31d2b9c40": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1792440860659,
+      "endedAt": 1792440860661,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\34\\34ae2e90e67baa3a5b296910a4c54f015f261d27a1f5ec2c0300b986e0162b43",
+          "after": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\32\\322582d6f7de40c0f99f891ceece0e8b64933e30b99f73c3e2e71d326a859ee7"
+        }
+      }
+    },
+    "2347394e-f857-4727-b479-9d8f56b18033": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1792440897586,
+      "endedAt": 1792440897587,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\32\\322582d6f7de40c0f99f891ceece0e8b64933e30b99f73c3e2e71d326a859ee7",
+          "after": "C:\\Users\\irpin\\.cache\\hyperframes\\history\\b833c8b8-79af-43de-b697-da2adae53efb\\blobs\\6d\\6d280cf68a4cd5437fceb701589b62527923c7fe614357c8712de6b7785b88b2"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+      "id": "b306ae94-f170-4c6a-b6aa-e52048b81828"
+    },
+    "revisions": {
+      "8805f73b-9e38-4d05-a6d9-102929bc5fd4": [
+        {
+          "id": "792b42fd-98b6-431e-a7e4-4cf96dfcf5dc",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1792440844324,
+          "contentHash": "dbabbd774f7240d407275346a9ec98cd5515007c5f18d3767cdc86695e4dc500",
+          "revision": "8805f73b-9e38-4d05-a6d9-102929bc5fd4",
+          "inputFingerprint": "409033d612d69228a10de0c7de42a180d75e5db81ee635d9a2c9f8cbbd6483cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "8654eb42-a537-4811-b0ed-0b75141ca8a6"
+        }
+      ],
+      "3c17d1cb-10f9-4519-9e00-a5d31d2b9c40": [
+        {
+          "id": "ed3d7e14-d92b-4e44-8f83-f54d59f52509",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1792440866855,
+          "contentHash": "c539c3b250960c72f57d932c954d633c744eb5e416ba985497f77830a80f6ef8",
+          "revision": "3c17d1cb-10f9-4519-9e00-a5d31d2b9c40",
+          "inputFingerprint": "3a8904775ed69bd37ccf3b77795b4ea808005e708d560d5c0eef0c9f51133757",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "8654eb42-a537-4811-b0ed-0b75141ca8a6"
+        }
+      ],
+      "2347394e-f857-4727-b479-9d8f56b18033": [
+        {
+          "id": "b306ae94-f170-4c6a-b6aa-e52048b81828",
+          "scope": "project",
+          "report": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\b306ae94-f170-4c6a-b6aa-e52048b81828.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1792440903808,
+          "contentHash": "56eb4242825b07940f72a5f6a035f7ce9c8341f5eec45ccb45dc752b6a2e9ba8",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "1e05ec6b-58c3-4bf3-9d7d-a51488fd4f87",
+        "scope": "project",
+        "report": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\1e05ec6b-58c3-4bf3-9d7d-a51488fd4f87.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": true,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1792440817886,
+        "contentHash": "7449150602666dd0d517ec4115785bb82e7cc71bc8e6d34e474a4f76b5d0eb97",
+        "revision": null,
+        "inputFingerprint": "fbb26be0c9568395828c5baa1544225f7615b40d52296dacb11f39d53ef6f5b9",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+      "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-6"
+    },
+    "revisions": {
+      "2347394e-f857-4727-b479-9d8f56b18033": [
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-0",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-00-at-1.5s.png",
+          "time": 1.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932115,
+          "contentHash": "375f333d8044c61f2a2daef68d41908f4b654186b0284f9a9a84d1e786d24a22",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-1",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-01-at-5s.png",
+          "time": 5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932115,
+          "contentHash": "a115778117ce8f99a51bcfa0ce95ea76ec405ef778f6d984e50b77c302ccf5fc",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-2",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-02-at-9s.png",
+          "time": 9,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932115,
+          "contentHash": "972bda85dc89bef81056337768f05b80565e82ce0dd4780aa0714d8ddaa32e05",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-3",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-03-at-11.5s.png",
+          "time": 11.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932115,
+          "contentHash": "3dcc199cd5f695ab503b4d9e4cf05d9c30e1696bce3523f303d6d66823115721",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-4",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-04-at-12.5s.png",
+          "time": 12.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932116,
+          "contentHash": "e2b33d3ba57c435605734189a30c67e16ac490f761a77196a1fc20c9c78176c5",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-5",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-05-at-15.2s.png",
+          "time": 15.2,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932116,
+          "contentHash": "9e6fd77c3ed253315ebe7ffc9d9cf9c9681ef9cee31422e152b69e7a332db715",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "6eed61d5-146b-49fa-8711-6f0abbed6b2b-6",
+          "image": "C:\\Users\\irpin\\AppData\\Local\\Temp\\claude\\C--Users-irpin-OneDrive-Desktop-Spark\\82cfa949-1c7f-4736-9412-4d7bc20ec369\\scratchpad\\snaps\\frame-06-at-19s.png",
+          "time": 19,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1792440932119,
+          "contentHash": "41427558b444bb32299af7cbc5e78ae616605c0e4bff522409bb111381fb4cf4",
+          "revision": "2347394e-f857-4727-b479-9d8f56b18033",
+          "inputFingerprint": "eb4172077ae97f3a5dc9ebd8afcf3b8672edf0a63fd7acab778016a792722806",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "8654eb42-a537-4811-b0ed-0b75141ca8a6",
+      "completedAt": 1792441037177,
+      "output": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\brag.mp4",
+      "status": "completed",
+      "revision": "2347394e-f857-4727-b479-9d8f56b18033"
+    },
+    "retainedRevisions": [
+      "2347394e-f857-4727-b479-9d8f56b18033"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

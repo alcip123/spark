@@ -1,0 +1,874 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"hook\"> is a timeline element that contains nested <svg id=\"hook-mark\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#hook",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"hook\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"feed\"> is a timeline element that contains nested <div id=\"f1\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#feed",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"feed\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"chrome\"> is a timeline element that contains nested <div id=\"actions\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#chrome",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"chrome\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"fx\"> is a timeline element that contains nested <div id=\"touch-dt\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#fx",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"fx\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"dive-scene\"> is a timeline element that contains nested <div id=\"scrim\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#dive-scene",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"dive-scene\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"outro\"> is a timeline element that contains nested <div id=\"glow\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#outro",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\irpin\\OneDrive\\Desktop\\Spark\\spark\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"outro\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-settle1\" is 0.18s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.18s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-swipe1\" is 0.60s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.60s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-swipe2\" is 0.60s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.60s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-tap1\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-tap2\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-heart\" is 0.12s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.12s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-dive-tap\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-sheet\" is 0.15s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.15s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-chips\" is 0.06s but its slot (data-duration) is 0.30s — the slot is shortened to the media length when rendered. Set data-duration to ~0.06s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sx-chip-tap\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.6",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 10,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 3.433,
+        "selector": "#dive > svg:nth-of-type(1) > use:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 479.26,
+          "top": 1649.8,
+          "right": 592.16,
+          "bottom": 1758.69,
+          "width": 112.89,
+          "height": 108.89
+        },
+        "containerSelector": "#dive > svg:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 498,
+          "top": 1656.15,
+          "right": 582,
+          "bottom": 1756.15,
+          "width": 84,
+          "height": 100
+        },
+        "overflow": {
+          "left": 18.74,
+          "right": 10.16,
+          "top": 6.35,
+          "bottom": 2.54
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"href\",\"localName\":\"href\",\"namespaceURI\":null,\"before\":\"#spark-glyph-white\",\"after\":\"#spark-glyph-white\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 479.26,
+          "y": 1649.8,
+          "width": 112.89,
+          "height": 108.89
+        },
+        "firstSeen": 3.433,
+        "lastSeen": 12.589,
+        "occurrences": 5,
+        "heldMs": 0,
+        "times": [
+          3.433,
+          5.722,
+          8.011,
+          10.3,
+          12.589
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.144,
+        "selector": "#hook-mark > use:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 453.23,
+          "top": 794.3,
+          "right": 614.51,
+          "bottom": 949.86,
+          "width": 161.27,
+          "height": 155.56
+        },
+        "containerSelector": "#hook-mark",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 480,
+          "top": 802.8,
+          "right": 600,
+          "bottom": 946.8,
+          "width": 120,
+          "height": 144
+        },
+        "overflow": {
+          "left": 26.77,
+          "right": 14.51,
+          "top": 8.5,
+          "bottom": 3.06
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"href\",\"localName\":\"href\",\"namespaceURI\":null,\"before\":\"#spark-glyph\",\"after\":\"#spark-glyph\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 453.23,
+          "y": 794.3,
+          "width": 161.27,
+          "height": 155.56
+        },
+        "firstSeen": 1.144,
+        "lastSeen": 1.144,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.144
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 13.733,
+        "selector": "#l-home",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 269.98,
+          "top": 1766,
+          "right": 344,
+          "bottom": 1797,
+          "width": 74.02,
+          "height": 31
+        },
+        "containerSelector": "#input",
+        "text": "Home",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 269.98,
+          "y": 1766,
+          "width": 74.02,
+          "height": 31
+        },
+        "firstSeen": 13.733,
+        "lastSeen": 13.733,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.733
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#sheet-title",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 72,
+          "top": 2108.5,
+          "right": 379.41,
+          "bottom": 2173.5,
+          "width": 307.41,
+          "height": 65
+        },
+        "containerSelector": "#root",
+        "text": "Dive Deeper",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 253.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 72,
+          "y": 2108.5,
+          "width": 307.41,
+          "height": 65
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#sheet-done",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 874.95,
+          "top": 2118,
+          "right": 972,
+          "bottom": 2164,
+          "width": 97.05,
+          "height": 46
+        },
+        "containerSelector": "#root",
+        "text": "Done",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 244
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 874.95,
+          "y": 2118,
+          "width": 97.05,
+          "height": 46
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#sheet-label",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 72,
+          "top": 2300,
+          "right": 319.59,
+          "bottom": 2339,
+          "width": 247.59,
+          "height": 39
+        },
+        "containerSelector": "#root",
+        "text": "DIVING INTO",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 419
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 72,
+          "y": 2300,
+          "width": 247.59,
+          "height": 39
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#sheet-fact",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 72,
+          "top": 2363,
+          "right": 979.64,
+          "bottom": 2515.5,
+          "width": 907.64,
+          "height": 152.5
+        },
+        "containerSelector": "#root",
+        "text": "Toy Story’s Buzz Lightyear was almost named Lunar Larry.",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 595.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 72,
+          "y": 2363,
+          "width": 907.64,
+          "height": 152.5
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#chip1",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 130.14,
+          "top": 2821.75,
+          "right": 785.83,
+          "bottom": 2869.28,
+          "width": 655.69,
+          "height": 47.53
+        },
+        "containerSelector": "#root",
+        "text": "Who came up with the name Buzz?",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 949.28
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 130.14,
+          "y": 2821.75,
+          "width": 655.69,
+          "height": 47.53
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#chip2",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 120,
+          "top": 2961,
+          "right": 827.78,
+          "bottom": 3010,
+          "width": 707.78,
+          "height": 49
+        },
+        "containerSelector": "#root",
+        "text": "What was the first draft of Buzz like?",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 1090
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 2961,
+          "width": 707.78,
+          "height": 49
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#chip3",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 120,
+          "top": 3101,
+          "right": 752.03,
+          "bottom": 3150,
+          "width": 632.03,
+          "height": 49
+        },
+        "containerSelector": "#root",
+        "text": "Why change it from Lunar Larry?",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 1230
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 120,
+          "y": 3101,
+          "width": 632.03,
+          "height": 49
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 17.167,
+        "selector": "#input",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 126,
+          "top": 3451.5,
+          "right": 460.92,
+          "bottom": 3500.5,
+          "width": 334.92,
+          "height": 49
+        },
+        "containerSelector": "#root",
+        "text": "Ask a follow-up…",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "bottom": 1580.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 126,
+          "y": 3451.5,
+          "width": 334.92,
+          "height": 49
+        },
+        "firstSeen": 17.167,
+        "lastSeen": 17.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.167
+        ]
+      }
+    ],
+    "duration": 20.6,
+    "samples": [
+      1.144,
+      3.433,
+      5.722,
+      8.011,
+      10.3,
+      12.589,
+      14.878,
+      17.167,
+      19.456
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 11,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.144,
+      5.722,
+      10.3,
+      14.878,
+      19.456
+    ],
+    "checked": 20,
+    "passed": 20
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

@@ -1,0 +1,2 @@
+Introducing Spark: a feed of fun facts, one full-screen card at a time. Swipe through, double-tap to like, and Dive Deeper when something sparks your curiosity.
+Built with Expo and React Native.

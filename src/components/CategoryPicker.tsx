@@ -1,14 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { categories } from '../data/categories'
-import { borders, colors, radii, spacing, typography } from '../theme'
+import { borders, colors, onboarding, radii, spacing, typography } from '../theme'
 import { PressableScale } from './PressableScale'
 
 interface CategoryPickerProps {
   selected: string[]
   onToggle: (slug: string) => void
+  overScene?: boolean
 }
 
-export function CategoryPicker({ selected, onToggle }: CategoryPickerProps) {
+export function CategoryPicker({ selected, onToggle, overScene = false }: CategoryPickerProps) {
   return (
     <View style={styles.grid}>
       {categories.map((category) => {
@@ -17,15 +18,19 @@ export function CategoryPicker({ selected, onToggle }: CategoryPickerProps) {
           <PressableScale
             key={category.slug}
             onPress={() => onToggle(category.slug)}
+            pressedScale={overScene ? 0.98 : undefined}
             accessibilityRole="button"
             accessibilityLabel={category.name}
             accessibilityState={{ selected: isSelected }}
-            style={[styles.chip, isSelected ? styles.chipSelected : borders.default]}
+            style={[styles.chip, isSelected ? styles.chipSelected : borders.default, overScene && {
+              backgroundColor: isSelected ? onboarding.buttonFill : onboarding.bubble,
+              borderColor: isSelected ? '#BBA7CC' : onboarding.bubble,
+            }]}
           >
             <Text
               style={[
                 typography.body,
-                { fontSize: 14, color: isSelected ? colors.accentText : colors.textPrimary },
+                { fontSize: 14, color: overScene ? (isSelected ? onboarding.buttonText : onboarding.bubbleText) : (isSelected ? colors.accentText : colors.textPrimary) },
               ]}
             >
               {category.name}

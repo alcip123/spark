@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react'
+import { useId, type ReactElement } from 'react'
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DOCK_PILL_BOTTOM_MARGIN, DOCK_PILL_HEIGHT } from '../constants/layout'
@@ -29,6 +30,7 @@ interface BottomDockProps {
 
 export function BottomDock({ activeTab, onSelectTab, onDiveDeeper }: BottomDockProps) {
   const insets = useSafeAreaInsets()
+  const gradientId = 'dive-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
   return (
     <View style={[styles.wrapper, { bottom: insets.bottom + DOCK_PILL_BOTTOM_MARGIN }]}>
@@ -58,10 +60,22 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper }: BottomDockP
                   "muted" tier (see its definition in theme.ts) — that alone
                   is the dimming treatment. Active/Dive Deeper stay full
                   opacity and their own colors, unchanged. */}
-              <Icon
+              {isDive && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <Svg width={58} height={58} viewBox="0 0 58 58">
+                  <Defs>
+                    <LinearGradient id={gradientId} x1="10%" y1="90%" x2="90%" y2="10%">
+                      <Stop offset="0" stopColor="#7500F5" />
+                      <Stop offset="0.5" stopColor="#9D25FF" />
+                      <Stop offset="1" stopColor="#D05AF5" />
+                    </LinearGradient>
+                  </Defs>
+                  <Circle cx={29} cy={29} r={29} fill={`url(#${gradientId})`} />
+                </Svg>
+              </View>}
+              <View pointerEvents="none"><Icon
                 size={size ?? 24}
-                color={isDive ? colors.onAccent : isActive ? colors.accentPrimary : colors.textMuted}
-              />
+                color={isDive ? '#FFFFFF' : isActive ? colors.accentPrimary : colors.textMuted}
+              /></View>
             </PressableScale>
           )
         })}

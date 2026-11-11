@@ -20,12 +20,13 @@ const PRESSED_SCALE = 0.93
 
 type PressableScaleProps = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle>
+  pressedScale?: number
 }
 
 // Drop-in Pressable replacement: springs down on press, pops back on release.
 // Scale only — no opacity change. Style must be a plain style (not the
 // Pressable function form), which is all this codebase uses.
-export function PressableScale({ style, onPressIn, onPressOut, ...rest }: PressableScaleProps) {
+export function PressableScale({ style, onPressIn, onPressOut, pressedScale = PRESSED_SCALE, ...rest }: PressableScaleProps) {
   const scale = useSharedValue(1)
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -37,7 +38,7 @@ export function PressableScale({ style, onPressIn, onPressOut, ...rest }: Pressa
       {...rest}
       style={[style, animatedStyle]}
       onPressIn={(e) => {
-        scale.value = withSpring(PRESSED_SCALE, PRESS_IN)
+        scale.value = withSpring(pressedScale, PRESS_IN)
         onPressIn?.(e)
       }}
       onPressOut={(e) => {

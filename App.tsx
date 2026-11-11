@@ -16,7 +16,7 @@ import { AnimatedSplash, REVEAL_DELAY_MS } from './src/components/AnimatedSplash
 import { BottomDock } from './src/components/BottomDock'
 import { DiveDeeperScreen } from './src/screens/DiveDeeperScreen'
 import { FeedScreen } from './src/screens/FeedScreen'
-import { OnboardingScene, type OnboardingPhase } from './src/onboarding/OnboardingScene'
+import { FirstLaunchFlow } from './src/onboarding/FirstLaunchFlow'
 import { ProfileScreen } from './src/screens/ProfileScreen'
 import { SettingsScreen } from './src/screens/SettingsScreen'
 import { useFeedStore } from './src/store/feedStore'
@@ -27,6 +27,9 @@ import { colors, colorScheme } from './src/theme'
 // over seamlessly (it renders the same logo at the same size/position).
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
+// Explicit development launch flag; no persisted completion flag is reset.
+const ONBOARDING_PREVIEW = __DEV__ && process.env.EXPO_PUBLIC_ONBOARDING_PREVIEW === '1'
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -36,18 +39,14 @@ export default function App() {
   })
   const hasHydrated = useFeedStore((s) => s.hasHydrated)
   const onboardingComplete = useFeedStore((s) => s.onboardingComplete)
-  const setOnboardingComplete = useFeedStore((s) => s.setOnboardingComplete)
   const activeTab = useUiStore((s) => s.activeTab)
   const setActiveTab = useUiStore((s) => s.setActiveTab)
   const openDiveDeeper = useUiStore((s) => s.openDiveDeeper)
   const [settingsVisible, setSettingsVisible] = useState(false)
   const [diveDeeperVisible, setDiveDeeperVisible] = useState(false)
   const [splashDone, setSplashDone] = useState(false)
-  // Onboarding is one persistent scene driven by this phase (never persisted:
-  // a cold start or reload always begins at the portal). Order:
-  // welcome → entering → rookGreeting → curiosityPrompt → topicSelection →
-  // signUp → (onboardingComplete) → feed.
-  const [phase, setPhase] = useState<OnboardingPhase>('welcome')
+  const [previewRequested, setPreviewRequested] = useState(false)
+  const showOnboarding = ONBOARDING_PREVIEW || previewRequested || !onboardingComplete
 
   // Two independent async-readiness checks (font loading + Zustand/AsyncStorage
   // hydration) gate the first real render. Rendering before hydration finishes
@@ -57,14 +56,15 @@ export default function App() {
   const ready = fontsLoaded && hasHydrated
 
   useEffect(() => {
-    initAnalytics()
-  }, [])
+    if (ready && showOnboarding) SplashScreen.hideAsync().catch(() => {})
+  }, [ready, showOnboarding])
 
   // Android system Back: step back to Home from other tabs instead of exiting
   // the app. (The Settings and Dive Deeper modals already handle Back via
   // onRequestClose while visible.)
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (showOnboarding) return false
       if (useUiStore.getState().activeTab !== 'home') {
         setActiveTab('home')
         return true
@@ -72,18 +72,19 @@ export default function App() {
       return false
     })
     return () => sub.remove()
-  }, [setActiveTab])
+  }, [setActiveTab, showOnboarding])
 
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         {ready && (
           <Animated.View
-            entering={FadeInUp.duration(600).delay(REVEAL_DELAY_MS).reduceMotion(ReduceMotion.System)}
+            entering={showOnboarding ? undefined : FadeInUp.duration(600).delay(REVEAL_DELAY_MS).reduceMotion(ReduceMotion.System)}
             style={{ flex: 1 }}
           >
-            {onboardingComplete ? (
+            {!showOnboarding ? (
               <>
+                <MainAppAnalytics />
                 {/* Home stays mounted (hidden, not unmounted) so FlatList scroll
                     position and feed state survive tab switches. */}
                 <View style={{ flex: 1, display: activeTab === 'home' ? 'flex' : 'none' }}>
@@ -100,16 +101,7 @@ export default function App() {
                 />
               </>
             ) : (
-              <OnboardingScene
-                phase={phase}
-                onPhaseChange={setPhase}
-                onComplete={() => {
-                  // Reset the phase with the flag so a later dev "Reset
-                  // onboarding" remounts the scene at the portal, not inside.
-                  setPhase('welcome')
-                  setOnboardingComplete(true)
-                }}
-              />
+              <FirstLaunchFlow />
             )}
           </Animated.View>
         )}
@@ -119,7 +111,7 @@ export default function App() {
           presentationStyle="pageSheet"
           onRequestClose={() => setSettingsVisible(false)}
         >
-          <SettingsScreen onClose={() => setSettingsVisible(false)} />
+          <SettingsScreen onClose={() => setSettingsVisible(false)} onPreviewOnboarding={() => setPreviewRequested(true)} />
         </Modal>
         <Modal
           visible={diveDeeperVisible}
@@ -129,10 +121,16 @@ export default function App() {
         >
           <DiveDeeperScreen onClose={() => setDiveDeeperVisible(false)} />
         </Modal>
-        {!splashDone && <AnimatedSplash ready={ready} onDone={() => setSplashDone(true)} />}
+        {(!ready || (!showOnboarding && !splashDone)) && <AnimatedSplash ready={ready} onDone={() => setSplashDone(true)} />}
         {/* Status bar icons contrast against the scheme's background */}
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        {!showOnboarding && <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />}
       </View>
     </SafeAreaProvider>
   )
+}
+
+// Mount only with the real app, never with the design-only onboarding preview.
+function MainAppAnalytics() {
+  useEffect(() => { initAnalytics() }, [])
+  return null
 }

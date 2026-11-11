@@ -50,13 +50,14 @@ function Glow({ width, height }: PlaceholderProps) {
 
 // Ledge Rook stands on, plus a soft floor fade.
 function Midground({ width, height }: PlaceholderProps) {
-  const ledgeTop = height * 0.7
+  const ledgeTop = 0 // Registered to the same world-space floor as Rook's feet.
   return (
     <Svg width={width} height={height}>
       <Defs>
         <LinearGradient id="ledge" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#D9C6B0" />
-          <Stop offset="1" stopColor="#9C8296" />
+          <Stop offset="0" stopColor="#715A6D" />
+          <Stop offset="0.45" stopColor="#3B2B48" />
+          <Stop offset="1" stopColor="#2B1C36" />
         </LinearGradient>
       </Defs>
       <Rect x={0} y={ledgeTop} width={width} height={height - ledgeTop} fill="url(#ledge)" />

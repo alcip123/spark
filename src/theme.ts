@@ -240,6 +240,27 @@ export const onboarding = {
   bubbleText: '#35213F',
 } as const
 
+// Approved shark-and-sapling welcome reference, October 28, 2026.
+export const sharkWelcome = {
+  background: '#FFFFFF',
+  ink: '#2D2B42',
+  accent: '#6050B5',
+  onAccent: '#FFFFFF',
+} as const
+
+// Interest-selection palette; separate from the illustrated welcome.
+export const firstLaunch = {
+  background: colorScheme === 'dark' ? colors.bg : onboarding.paper,
+  surface: colorScheme === 'dark' ? colors.bgAlt : '#FFFDF8',
+  ink: colors.textPrimary,
+  muted: colors.textSecondary,
+  accent: colors.accentText,
+  border: colors.border,
+  selected: colors.illustrationFill1,
+  action: colorScheme === 'dark' ? colors.accentPrimary : onboarding.buttonFill,
+  onAction: colorScheme === 'dark' ? colors.onAccent : onboarding.buttonText,
+} as const
+
 // "Spark." display face. Georgia Bold is a PLACEHOLDER matching the previous
 // welcome screen — it is not the approved Spark display typeface. Keep every
 // use going through this token so the final type system can replace it in one

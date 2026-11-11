@@ -1,4 +1,5 @@
-import Svg, { Path } from 'react-native-svg'
+import { useId } from 'react'
+import Svg, { ClipPath, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
 interface HeartIconProps {
   size?: number
@@ -7,20 +8,31 @@ interface HeartIconProps {
 }
 
 const HEART_PATH =
-  'M12 20.2c-.25 0-.5-.08-.7-.24C7.9 17.4 4 14.02 4 9.9 4 7.2 6.1 5 8.7 5c1.35 0 2.6.6 3.3 1.6.7-1 1.95-1.6 3.3-1.6 2.6 0 4.7 2.2 4.7 4.9 0 4.12-3.9 7.5-7.3 10.06-.2.16-.45.24-.7.24z'
+  'M12 21C9.5 18.8 4.7 15.2 3.6 12.4C1.4 7 4.8 3 7.8 3C9.8 3 11.2 4.2 12 5.7C12.8 4.2 14.2 3 16.2 3C19.2 3 22.6 7 20.4 12.4C19.3 15.2 14.5 18.8 12 21Z'
 
 // A rounded heart, single stroke or filled — matches the app's rounded-cap
 // stroke language rather than the unicode ♡/♥︎ glyphs it replaces.
 export function HeartIcon({ size = 24, color, filled = false }: HeartIconProps) {
+  const gradientId = 'heart-' + useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Defs>
+        <ClipPath id={`${gradientId}-outline`}><Path d={HEART_PATH} /></ClipPath>
+        <LinearGradient id={gradientId} x1="10%" y1="90%" x2="90%" y2="10%">
+          <Stop offset="0" stopColor="#7500F5" />
+          <Stop offset="0.5" stopColor="#9D25FF" />
+          <Stop offset="1" stopColor="#D05AF5" />
+        </LinearGradient>
+      </Defs>
       <Path
         d={HEART_PATH}
-        stroke={color}
-        strokeWidth={1.6}
+        stroke={filled ? 'none' : color}
+        // Clip the outline inward so both states have identical silhouettes.
+        strokeWidth={3.2}
+        clipPath={filled ? undefined : `url(#${gradientId}-outline)`}
         strokeLinejoin="round"
         strokeLinecap="round"
-        fill={filled ? color : 'none'}
+        fill={filled ? `url(#${gradientId})` : 'none'}
       />
     </Svg>
   )

@@ -1,19 +1,25 @@
 import * as Haptics from 'expo-haptics'
 import type { ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { colors, radii, spacing, typography } from '../theme'
 
 interface PopButtonProps {
   label: string
   onPress: () => void
+  disabled?: boolean
   accessibilityLabel?: string
   // Leading glyph (brand logo or icon), pinned to the left edge with the
   // label centered in the button — the standard SSO-button layout (Apple's
   // own "Sign in with Apple" button does the same), not shifted by the icon.
   icon?: ReactNode
   backgroundColor?: string
+  pressedBackgroundColor?: string
   textColor?: string
+  pressedTextColor?: string
+  disabledBackgroundColor?: string
+  disabledTextColor?: string
+  labelSize?: number
   // Auto-width/self-centered (Screen 1's CTA) by default; true stretches to
   // fill the available width for stacked button lists (Screen 2's sign-in).
   fullWidth?: boolean
@@ -32,31 +38,39 @@ const BORDER_WIDTH = 2.5
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
-// Same spring feel as PressableScale (the app's shared press physics), but
-// translates toward the shadow instead of scaling — the button visually
-// pushes down and "swallows" its own shadow on press, then springs back out
-// on release, which sells the physical-button read this style is going for
-// far better than a uniform scale-down would.
-const PRESS_IN = { damping: 22, stiffness: 420, reduceMotion: ReduceMotion.System }
-const RELEASE = { damping: 13, stiffness: 320, reduceMotion: ReduceMotion.System }
+// Direct vertical travel: no sideways shift, spring or overshoot.
+const PRESS_IN = { duration: 80, easing: Easing.linear, reduceMotion: ReduceMotion.System }
+const RELEASE = { duration: 100, easing: Easing.linear, reduceMotion: ReduceMotion.System }
 
 export function PopButton({
   label,
   onPress,
+  disabled = false,
   accessibilityLabel,
   icon,
   backgroundColor = colors.accentPrimary,
+  pressedBackgroundColor = backgroundColor,
   textColor = '#000000',
+  pressedTextColor = textColor,
+  disabledBackgroundColor = '#757575',
+  disabledTextColor = '#DDDDDD',
+  labelSize = 17,
   fullWidth = false,
 }: PopButtonProps) {
   const press = useSharedValue(0)
+  const held = useSharedValue(false)
 
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: press.value }, { translateY: press.value }],
+    backgroundColor: disabled ? disabledBackgroundColor : held.value ? pressedBackgroundColor : backgroundColor,
+    transform: [{ translateY: press.value }],
+  }))
+  const labelStyle = useAnimatedStyle(() => ({
+    color: disabled ? disabledTextColor : held.value ? pressedTextColor : textColor,
   }))
 
   function handlePressIn() {
-    press.value = withSpring(SHADOW_OFFSET, PRESS_IN)
+    held.value = true
+    press.value = withTiming(SHADOW_OFFSET, PRESS_IN)
     // Haptics has no web implementation; guard rather than let it reject.
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -64,7 +78,8 @@ export function PopButton({
   }
 
   function handlePressOut() {
-    press.value = withSpring(0, RELEASE)
+    held.value = false
+    press.value = withTiming(0, RELEASE)
   }
 
   return (
@@ -72,6 +87,8 @@ export function PopButton({
       <View style={styles.shadow} />
       <AnimatedPressable
         onPress={onPress}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         accessibilityRole="button"
@@ -79,7 +96,7 @@ export function PopButton({
         style={[styles.button, { backgroundColor }, style]}
       >
         {icon && <View style={styles.iconSlot}>{icon}</View>}
-        <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+        <Animated.Text style={[styles.label, { fontSize: labelSize }, labelStyle]}>{label}</Animated.Text>
       </AnimatedPressable>
     </View>
   )
@@ -96,8 +113,8 @@ const styles = StyleSheet.create({
   shadow: {
     position: 'absolute',
     top: SHADOW_OFFSET,
-    left: SHADOW_OFFSET,
-    right: -SHADOW_OFFSET,
+    left: 0,
+    right: 0,
     bottom: -SHADOW_OFFSET,
     backgroundColor: '#000000',
     borderRadius: radii.pill,

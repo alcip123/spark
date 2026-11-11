@@ -27,6 +27,8 @@ export type EventName =
   | 'session_end'
   | 'welcome_screen_viewed'
   | 'welcome_get_started_pressed'
+  | 'onboarding_step_viewed'
+  | 'onboarding_completed'
 
 type Props = Record<string, string | number | boolean | null>
 

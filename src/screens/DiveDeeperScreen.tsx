@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import {
   Platform,
   ScrollView,
@@ -80,7 +80,7 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
   const setDraft = useChatStore((s) => s.setDraft)
   const fetchSuggestions = useChatStore((s) => s.fetchSuggestions)
   const dismissSuggestions = useChatStore((s) => s.dismissSuggestions)
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
 
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [typingTick, setTypingTick] = useState(0)

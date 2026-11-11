@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/music-rms.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/Inter_400Regular.ttf"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("assets/fonts/Inter_500Medium.ttf"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter_600SemiBold.ttf"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter_700Bold.ttf"); }
+
+      :root {
+        --bg: #F6F5F3;
+        --white: #FFFFFF;
+        --accent: #8A82C4;
+        --accent-pressed: #7A73B0;
+        --tint: #E4E0F5;
+        --hairline: #C7C2DE;
+        --ink: #2B2E38;
+        --muted: #6B7180;
+        --faint: #8B90A0;
+        --like: #8B5CF6;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--bg);
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+      .layer { position: absolute; inset: 0; }
+
+      /* ---------- Scene 1: hook ---------- */
+      #hook { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; }
+      #hook-mark { width: 120px; height: 144px; opacity: 0; }
+      #hook-line { font-size: 104px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; opacity: 0; }
+
+      /* ---------- Feed ---------- */
+      .fact {
+        position: absolute; left: 120px; width: 840px; top: 560px; height: 560px;
+        display: flex; align-items: center; justify-content: center;
+        text-align: center; font-size: 72px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em;
+        opacity: 0;
+      }
+
+      /* action row: share / like / bookmark, glass chrome */
+      #actions { opacity: 0; }
+      .abtn {
+        position: absolute; top: 1330px; width: 144px; height: 144px; border-radius: 72px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,0.62); border: 2px solid rgba(43,46,56,0.12);
+      }
+      #b-share { left: 174px; }
+      #b-like  { left: 468px; }
+      #b-save  { left: 762px; }
+      .abtn svg { width: 92px; height: 92px; overflow: visible; }
+      #like-fill { opacity: 0; }
+
+      /* dock */
+      #dock { opacity: 0; }
+      #dock-pill {
+        position: absolute; left: 150px; top: 1624px; width: 780px; height: 190px; border-radius: 95px;
+        background: rgba(255,255,255,0.62); border: 2px solid rgba(43,46,56,0.14);
+        box-shadow: 0 12px 64px rgba(43,46,56,0.10);
+      }
+      .dock-item { position: absolute; top: 1678px; width: 82px; height: 82px; }
+      .dock-label { position: absolute; top: 1766px; width: 200px; text-align: center; font-size: 26px; font-weight: 600; }
+      #d-home { left: 266px; } #l-home { left: 207px; color: var(--accent-pressed); }
+      #d-prof { left: 732px; } #l-prof { left: 673px; color: var(--faint); }
+      #dive {
+        position: absolute; left: 465px; top: 1628px; width: 150px; height: 150px; border-radius: 75px;
+        background: var(--accent); box-shadow: 0 22px 54px rgba(138,130,196,0.35);
+        display: flex; align-items: center; justify-content: center;
+      }
+      #dive svg { width: 84px; height: 100px; }
+      #l-dive { left: 440px; top: 1792px; color: var(--accent-pressed); }
+
+      /* tap ring (simulated touch) */
+      .touch {
+        position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px;
+        background: rgba(138,130,196,0.28); border: 3px solid rgba(138,130,196,0.55); opacity: 0;
+      }
+
+      /* flying double-tap heart */
+      #fly-heart { position: absolute; left: 0; top: 0; width: 264px; height: 264px; opacity: 0; }
+      #fly-heart svg { width: 100%; height: 100%; }
+      .burst-line {
+        position: absolute; left: 538px; top: 1400px; width: 6px; height: 34px; margin: -17px 0 0 -3px;
+        border-radius: 3px; background: var(--accent); opacity: 0;
+      }
+
+      /* ---------- Dive Deeper sheet ---------- */
+      #scrim { background: rgba(43,46,56,0.26); opacity: 0; }
+      #sheet {
+        position: absolute; left: 0; top: 330px; width: 1080px; height: 1590px; background: var(--bg);
+        border-radius: 72px 72px 0 0; box-shadow: 0 -24px 90px rgba(43,46,56,0.18);
+      }
+      #sheet-head { position: absolute; left: 72px; right: 72px; top: 70px; display: flex; justify-content: space-between; align-items: center; }
+      #sheet-title { font-size: 54px; font-weight: 600; letter-spacing: -0.02em; }
+      #sheet-done { font-size: 38px; font-weight: 700; color: var(--accent-pressed); padding: 16px 34px; border-radius: 999px; background: rgba(255,255,255,0.7); border: 2px solid var(--hairline); }
+      #sheet-label { position: absolute; left: 72px; top: 270px; font-size: 32px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted); }
+      #sheet-fact { position: absolute; left: 72px; width: 936px; top: 332px; font-size: 62px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+      .chip {
+        position: absolute; left: 72px; padding: 30px 46px; border-radius: 999px; font-size: 40px; font-weight: 600; line-height: 1.2;
+        background: var(--white); border: 2px solid var(--hairline); box-shadow: 0 6px 32px rgba(43,46,56,0.08); opacity: 0; color: var(--ink);
+      }
+      #chip1 { top: 760px; } #chip2 { top: 900px; } #chip3 { top: 1040px; }
+      #input {
+        position: absolute; left: 72px; right: 72px; top: 1380px; height: 132px; border-radius: 66px; background: var(--white);
+        border: 2px solid var(--hairline); display: flex; align-items: center; padding-left: 52px; font-size: 40px; font-weight: 500; color: var(--faint);
+      }
+
+      /* ---------- Outro ---------- */
+      #outro { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #glow {
+        position: absolute; left: 240px; top: 560px; width: 600px; height: 600px; border-radius: 300px; opacity: 0;
+        background: radial-gradient(circle, rgba(138,130,196,0.38) 0%, rgba(138,130,196,0.14) 45%, rgba(138,130,196,0) 72%);
+      }
+      #logo-mark { position: relative; width: 240px; height: 288px; margin-bottom: 40px; }
+      #logo-mark svg { width: 100%; height: 100%; overflow: visible; }
+      #logo-word { position: relative; font-size: 168px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; opacity: 0; }
+      #logo-tag { position: relative; margin-top: 44px; font-size: 56px; font-weight: 500; color: var(--muted); letter-spacing: -0.01em; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20.6" data-width="1080" data-height="1920">
+
+      <!-- Scene 1: hook -->
+      <div id="hook" class="layer clip" data-start="0" data-duration="3.1" data-track-index="0">
+        <svg id="hook-mark" viewBox="3 4.5 16.5 19.5" fill="none" aria-hidden="true">
+          <use href="#spark-glyph" />
+        </svg>
+        <div id="hook-line">Got 30 seconds?</div>
+      </div>
+
+      <!-- Feed: three facts, one card at a time -->
+      <div id="feed" class="layer clip" data-start="3.0" data-duration="11.0" data-track-index="1">
+        <div id="f1" class="fact" data-layout-allow-overlap>Mario was named after Nintendo’s Seattle office landlord, Mario Segale.</div>
+        <div id="f2" class="fact" data-layout-allow-overlap>The Hollywood sign originally read “Hollywoodland.”</div>
+        <div id="f3" class="fact" data-layout-allow-overlap>Toy Story’s Buzz Lightyear was almost named Lunar Larry.</div>
+      </div>
+
+      <!-- Feed chrome: action row + dock -->
+      <div id="chrome" class="layer clip" data-start="3.0" data-duration="11.0" data-track-index="2">
+        <div id="actions">
+          <div id="b-share" class="abtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2B2E38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 12.6v4.4c0 .9.7 1.6 1.6 1.6h8.8c.9 0 1.6-.7 1.6-1.6v-4.4" />
+              <path d="M12 15V5.2" /><polyline points="8.6,8.6 12,5.2 15.4,8.6" />
+            </svg>
+          </div>
+          <div id="b-like" class="abtn">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path id="like-fill" d="M12 21C9.5 18.8 4.7 15.2 3.6 12.4C1.4 7 4.8 3 7.8 3C9.8 3 11.2 4.2 12 5.7C12.8 4.2 14.2 3 16.2 3C19.2 3 22.6 7 20.4 12.4C19.3 15.2 14.5 18.8 12 21Z" fill="#8A82C4" />
+              <path d="M12 21C9.5 18.8 4.7 15.2 3.6 12.4C1.4 7 4.8 3 7.8 3C9.8 3 11.2 4.2 12 5.7C12.8 4.2 14.2 3 16.2 3C19.2 3 22.6 7 20.4 12.4C19.3 15.2 14.5 18.8 12 21Z" stroke="#2B2E38" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div id="b-save" class="abtn">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 4.5h10a1 1 0 0 1 1 1v15l-6-4-6 4v-15a1 1 0 0 1 1-1Z" stroke="#2B2E38" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div id="dock">
+          <div id="dock-pill"></div>
+          <svg id="d-home" class="dock-item" viewBox="0 0 24 24" fill="none" stroke="#8A82C4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></svg>
+          <div id="l-home" class="dock-label">Home</div>
+          <div id="dive">
+            <svg viewBox="3 4.5 16.5 19.5" fill="none" aria-hidden="true"><use href="#spark-glyph-white" /></svg>
+          </div>
+          <div id="l-dive" class="dock-label">Dive Deeper</div>
+          <svg id="d-prof" class="dock-item" viewBox="0 0 24 24" fill="none" stroke="#8B90A0" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.6" /><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6" /></svg>
+          <div id="l-prof" class="dock-label">Profile</div>
+        </div>
+      </div>
+
+      <!-- Simulated touches, heart flight, burst -->
+      <div id="fx" class="layer clip" data-start="3.0" data-duration="11.0" data-track-index="3" style="pointer-events:none">
+        <div id="touch-dt" class="touch"></div>
+        <div id="touch-dive" class="touch"></div>
+        <div id="fly-heart">
+          <svg viewBox="0 0 24 24"><path d="M12 21C9.5 18.8 4.7 15.2 3.6 12.4C1.4 7 4.8 3 7.8 3C9.8 3 11.2 4.2 12 5.7C12.8 4.2 14.2 3 16.2 3C19.2 3 22.6 7 20.4 12.4C19.3 15.2 14.5 18.8 12 21Z" fill="#8B5CF6" /></svg>
+        </div>
+        <div class="burst-line" data-a="0"></div><div class="burst-line" data-a="45"></div>
+        <div class="burst-line" data-a="90"></div><div class="burst-line" data-a="135"></div>
+        <div class="burst-line" data-a="180"></div><div class="burst-line" data-a="225"></div>
+        <div class="burst-line" data-a="270"></div><div class="burst-line" data-a="315"></div>
+      </div>
+
+      <!-- Dive Deeper sheet -->
+      <div id="dive-scene" class="layer clip" data-start="13.0" data-duration="4.6" data-track-index="4">
+        <div id="scrim" class="layer"></div>
+        <div id="sheet">
+          <div id="sheet-head"><div id="sheet-title">Dive Deeper</div><div id="sheet-done">Done</div></div>
+          <div id="sheet-label">DIVING INTO</div>
+          <div id="sheet-fact">Toy Story’s Buzz Lightyear was almost named Lunar Larry.</div>
+          <div id="chip1" class="chip">Who came up with the name Buzz?</div>
+          <div id="chip2" class="chip">What was the first draft of Buzz like?</div>
+          <div id="chip3" class="chip">Why change it from Lunar Larry?</div>
+          <div id="input">Ask a follow-up…</div>
+        </div>
+        <div id="touch-chip" class="touch"></div>
+      </div>
+
+      <!-- Outro -->
+      <div id="outro" class="layer clip" data-start="16.7" data-duration="3.9" data-track-index="5">
+        <div id="glow"></div>
+        <div id="logo-mark">
+          <svg viewBox="3 4.5 16.5 19.5" fill="none" aria-hidden="true"><use href="#spark-glyph" /></svg>
+        </div>
+        <div id="logo-word">Spark</div>
+        <div id="logo-tag">One fact at a time.</div>
+      </div>
+
+      <!-- Spark glyph, from assets/spark-mark.svg -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <g id="spark-glyph">
+            <g transform="rotate(-35 13 12)" stroke-linecap="round">
+              <line class="sp" x1="12.77" y1="9.41" x2="12.39" y2="5.03" stroke="#7A73B0" stroke-width="1.3"/>
+              <line class="sp" x1="10.64" y1="10.90" x2="8.02" y2="9.68" stroke="#7A73B0" stroke-width="1.15"/>
+              <line class="sp" x1="11.51" y1="9.87" x2="10.42" y2="8.31" stroke="#C7C2DE" stroke-width="0.9"/>
+              <line class="sp" x1="14.84" y1="10.16" x2="17.24" y2="7.76" stroke="#8A82C4" stroke-width="1.25"/>
+              <line class="sp" x1="15.56" y1="11.55" x2="18.42" y2="11.05" stroke="#C7C2DE" stroke-width="1.0"/>
+              <line class="sp" x1="15.36" y1="13.10" x2="17.53" y2="14.11" stroke="#7A73B0" stroke-width="1.15"/>
+              <line class="sp" x1="14.10" y1="14.36" x2="14.82" y2="15.90" stroke="#8A82C4" stroke-width="1.0"/>
+              <line class="sp" x1="12.55" y1="14.56" x2="12.43" y2="15.25" stroke="#C7C2DE" stroke-width="0.8"/>
+              <path d="M11.01 13.67 Q8 16.5 4.57 19.07" stroke="#8A82C4" stroke-width="1.3" fill="none"/>
+              <path d="M10.44 12.45 Q6 13.5 1.18 14.08" stroke="#7A73B0" stroke-width="1.1" fill="none"/>
+            </g>
+          </g>
+          <g id="spark-glyph-white">
+            <g transform="rotate(-35 13 12)" stroke-linecap="round" stroke="#FFFFFF">
+              <line x1="12.77" y1="9.41" x2="12.39" y2="5.03" stroke-width="1.3"/>
+              <line x1="10.64" y1="10.90" x2="8.02" y2="9.68" stroke-width="1.15"/>
+              <line x1="11.51" y1="9.87" x2="10.42" y2="8.31" stroke-width="0.9" opacity="0.7"/>
+              <line x1="14.84" y1="10.16" x2="17.24" y2="7.76" stroke-width="1.25"/>
+              <line x1="15.56" y1="11.55" x2="18.42" y2="11.05" stroke-width="1.0" opacity="0.7"/>
+              <line x1="15.36" y1="13.10" x2="17.53" y2="14.11" stroke-width="1.15"/>
+              <line x1="14.10" y1="14.36" x2="14.82" y2="15.90" stroke-width="1.0"/>
+              <line x1="12.55" y1="14.56" x2="12.43" y2="15.25" stroke-width="0.8" opacity="0.7"/>
+              <path d="M11.01 13.67 Q8 16.5 4.57 19.07" stroke-width="1.3" fill="none"/>
+              <path d="M10.44 12.45 Q6 13.5 1.18 14.08" stroke-width="1.1" fill="none"/>
+            </g>
+          </g>
+        </defs>
+      </svg>
+
+      <!-- Audio: warm bed + sparse motion-matched accents -->
+      <audio id="music" src="assets/music/bed.mp3" data-start="0" data-duration="20.6" data-track-index="10" data-volume="0.34" data-fade-in="1.2" data-fade-out="2.4"></audio>
+      <audio id="sx-settle1" src="assets/sfx/impactSoft_medium_001.ogg" data-start="3.1" data-duration="0.4" data-track-index="11" data-volume="0.45"></audio>
+      <audio id="sx-swipe1" src="assets/sfx/card-slide-1.ogg" data-start="7.38" data-duration="0.8" data-track-index="12" data-volume="0.5"></audio>
+      <audio id="sx-swipe2" src="assets/sfx/card-slide-1.ogg" data-start="10.01" data-duration="0.8" data-track-index="13" data-volume="0.5"></audio>
+      <audio id="sx-tap1" src="assets/sfx/click_003.ogg" data-start="12.12" data-duration="0.2" data-track-index="14" data-volume="0.6"></audio>
+      <audio id="sx-tap2" src="assets/sfx/click_003.ogg" data-start="12.26" data-duration="0.2" data-track-index="15" data-volume="0.6"></audio>
+      <audio id="sx-heart" src="assets/sfx/bong_001.ogg" data-start="12.34" data-duration="0.4" data-track-index="16" data-volume="0.4"></audio>
+      <audio id="sx-dive-tap" src="assets/sfx/click_003.ogg" data-start="13.0" data-duration="0.2" data-track-index="17" data-volume="0.6"></audio>
+      <audio id="sx-sheet" src="assets/sfx/impactSoft_medium_004.ogg" data-start="13.18" data-duration="0.4" data-track-index="18" data-volume="0.4"></audio>
+      <audio id="sx-chips" src="assets/sfx/rollover2.ogg" data-start="14.2" data-duration="0.3" data-track-index="19" data-volume="0.35"></audio>
+      <audio id="sx-chip-tap" src="assets/sfx/click_003.ogg" data-start="16.1" data-duration="0.2" data-track-index="20" data-volume="0.6"></audio>
+      <audio id="sx-logo" src="assets/sfx/impactBell_heavy_000.ogg" data-start="17.91" data-duration="1.2" data-track-index="21" data-volume="0.5"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E = { out: "power2.out", inout: "power2.inOut", soft: "power3.out" };
+
+      /* ---- Initial states ---- */
+      gsap.set("#hook-mark", { opacity: 0, y: 12 });
+      gsap.set("#hook-line", { opacity: 0, y: 24 });
+      gsap.set(".fact", { opacity: 0, y: 0, scale: 0.92 });
+      gsap.set("#actions", { opacity: 0, y: 24 });
+      gsap.set("#dock", { opacity: 0, y: 40 });
+      gsap.set("#fly-heart", { opacity: 0, x: 468 - 60, y: 1330 - 60, scale: 0.4 });
+      gsap.set(".burst-line", { opacity: 0 });
+      gsap.set("#logo-word", { opacity: 0, y: 24 });
+      gsap.set("#logo-tag", { opacity: 0, y: 16 });
+      gsap.set("#logo-mark", { opacity: 0, scale: 0.9 });
+      gsap.set("#glow", { opacity: 0, scale: 0.9 });
+      gsap.set("#sheet", { y: 1700 });
+      gsap.set(".sp", { opacity: 1 });
+
+      /* ---- Scene 1: hook (0 - 3.0s). "Got 30 seconds?" settled ~1.4s ---- */
+      tl.to("#hook-mark", { opacity: 1, y: 0, duration: 0.6, ease: E.out }, 0.15);
+      tl.to("#hook-line", { opacity: 1, y: 0, duration: 0.6, ease: E.out }, 0.3);
+      tl.to(["#hook-mark", "#hook-line"], { opacity: 0, y: -28, duration: 0.5, ease: E.inout }, 2.5);
+
+      /* ---- Scene 2: first fact (3.0 - 7.38s). Settled 3.7 -> 7.38 for 12 words ---- */
+      tl.to("#actions", { opacity: 1, y: 0, duration: 0.7, ease: E.out }, 3.0);
+      tl.to("#dock", { opacity: 1, y: 0, duration: 0.7, ease: E.out }, 3.0);
+      // beat-locked: 3.70s (first fact lands on the strong cue)
+      tl.fromTo("#f1", { opacity: 0, scale: 0.92, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: E.soft }, 3.1);
+
+      /* ---- Scene 3: swipe, swipe, like ---- */
+      // beat-grid: swipe 1 at 7.38s, settled 7.91s; swipe 2 at 10.01s, settled 10.54s (strong cue)
+      tl.to("#f1", { opacity: 0, scale: 0.92, y: -760, duration: 0.53, ease: E.inout }, 7.38);
+      tl.fromTo("#f2", { opacity: 0.35, scale: 0.92, y: 760 }, { opacity: 1, scale: 1, y: 0, duration: 0.53, ease: E.inout, immediateRender: false }, 7.38);
+      tl.to("#f2", { opacity: 0, scale: 0.92, y: -760, duration: 0.53, ease: E.inout }, 10.01);
+      // beat-locked: 10.54s
+      tl.fromTo("#f3", { opacity: 0.35, scale: 0.92, y: 760 }, { opacity: 1, scale: 1, y: 0, duration: 0.53, ease: E.inout, immediateRender: false }, 10.01);
+
+      // Double-tap on the Buzz fact: touch ring at (700, 980), heart flies out of the like button
+      tl.set("#touch-dt", { left: 700, top: 980 }, 0);
+      tl.fromTo("#touch-dt", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.1, ease: E.out }, 12.12);
+      tl.to("#touch-dt", { opacity: 0, duration: 0.04 }, 12.22);
+      tl.fromTo("#touch-dt", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.1, ease: E.out }, 12.26);
+      tl.to("#touch-dt", { opacity: 0, scale: 1.4, duration: 0.3, ease: E.out }, 12.36);
+      // heart: button -> tap point (grows), then out the top with a sway
+      tl.set("#fly-heart", { opacity: 1 }, 12.34);
+      tl.to("#fly-heart", { x: 700 - 132, y: 980 - 132, scale: 1, rotation: -6, duration: 0.34, ease: "power2.out" }, 12.34);
+      tl.to("#fly-heart", { x: 700 - 132 + 96, y: 560, scale: 0.9, rotation: 7, duration: 0.2, ease: "none" }, 12.68);
+      tl.to("#fly-heart", { x: 700 - 132 + 150, y: -300, scale: 0.55, rotation: -4, opacity: 0, duration: 0.32, ease: "power1.in" }, 12.88);
+      // like button fills + burst
+      tl.to("#like-fill", { opacity: 1, duration: 0.2, ease: E.out }, 12.34);
+      tl.fromTo("#b-like", { scale: 1 }, { scale: 1.14, duration: 0.12, ease: E.out }, 12.34);
+      tl.to("#b-like", { scale: 1, duration: 0.25, ease: E.out }, 12.46);
+      document.querySelectorAll(".burst-line").forEach((el) => {
+        const a = (+el.dataset.a * Math.PI) / 180;
+        tl.fromTo(el, { opacity: 0.9, x: Math.cos(a) * 96, y: Math.sin(a) * 96, scale: 0.4, rotation: +el.dataset.a + 90 },
+          { opacity: 0, x: Math.cos(a) * 150, y: Math.sin(a) * 150, scale: 1, duration: 0.45, ease: E.out, immediateRender: false }, 12.34);
+      });
+
+      /* ---- Scene 4: Dive Deeper ---- */
+      // Tap on the lavender dive button, then the sheet rises (beat 13.18)
+      tl.set("#touch-dive", { left: 540, top: 1703 }, 0);
+      tl.fromTo("#touch-dive", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.15, ease: E.out }, 12.86);
+      tl.to("#dive", { scale: 0.94, duration: 0.14, ease: E.out }, 12.96);
+      tl.to("#dive", { scale: 1, duration: 0.3, ease: E.out }, 13.1);
+      tl.to("#touch-dive", { opacity: 0, scale: 1.4, duration: 0.3, ease: E.out }, 13.1);
+      tl.to("#scrim", { opacity: 1, duration: 0.6, ease: E.out }, 13.18);
+      tl.to("#sheet", { y: 0, duration: 0.75, ease: "power3.out" }, 13.18);
+      // chips arrive 0.15s apart, then the full set holds (about 2s settled)
+      tl.fromTo("#chip1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: E.out }, 14.2);
+      tl.fromTo("#chip2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: E.out }, 14.35);
+      tl.fromTo("#chip3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: E.out }, 14.5);
+      // simulated tap on the first chip
+      tl.set("#touch-chip", { left: 380, top: 818 }, 0);
+      tl.fromTo("#touch-chip", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.15, ease: E.out }, 16.05);
+      tl.to("#chip1", { scale: 0.97, duration: 0.12, ease: E.out }, 16.1);
+      tl.to("#touch-chip", { opacity: 0, scale: 1.4, duration: 0.3, ease: E.out }, 16.28);
+      // everything falls away to bare paper
+      // feed + chrome sit under the sheet once it is up, so fade them out as it covers them
+      tl.to(["#chrome", "#fx", "#feed"], { opacity: 0, duration: 0.45, ease: E.inout }, 13.5);
+      tl.to("#sheet", { y: 1700, duration: 0.6, ease: "power2.in" }, 16.5);
+      tl.to("#scrim", { opacity: 0, duration: 0.5, ease: E.inout }, 16.6);
+
+      /* ---- Scene 5: outro (lands on the 17.91s strong cue) ---- */
+      tl.to("#logo-mark", { opacity: 1, scale: 1, duration: 0.7, ease: E.soft }, 17.25);
+      // beat-locked: 17.91s
+      tl.to("#logo-word", { opacity: 1, y: 0, duration: 0.6, ease: E.soft }, 17.91);
+      tl.to("#logo-tag", { opacity: 1, y: 0, duration: 0.6, ease: E.soft }, 18.5);
+      tl.to("#glow", { opacity: 1, scale: 1, duration: 1.0, ease: E.out }, 17.6);
+      // fade to paper
+      tl.to(["#logo-mark", "#logo-word", "#logo-tag", "#glow"], { opacity: 0, duration: 0.6, ease: E.inout }, 20.0);
+
+      /* ---- Audio-reactive: the logo glow breathes with the music's loudness (subtle) ---- */
+      (function () {
+        const d = window.MUSIC_RMS_10FPS || [];
+        const sm = (i) => {
+          let s = 0, n = 0;
+          for (let k = -1; k <= 1; k++) { const v = d[i + k]; if (v != null) { s += v; n++; } }
+          return n ? s / n : 0;
+        };
+        for (let i = 186; i < 200; i++) {
+          const t = i / 10;
+          tl.to("#glow", { scale: 0.96 + 0.1 * sm(i), duration: 0.1, ease: "none" }, t);
+        }
+      })();
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+

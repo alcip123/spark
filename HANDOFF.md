@@ -1,5 +1,25 @@
 # HANDOFF — Spark onboarding (portal → Rook) checkpoint
 
+**Planning reset, October 28, 2026:** The prototype now stops at the shark welcome;
+Get started is inactive. All later onboarding steps are disconnected from the active
+flow and persistence, and saved as reference snapshots. The selected future graphic
+ideas are sea otters holding paws while watching a sunset, an octopus (scene open),
+and a dancing honeybee. Read [illustrated-onboarding-plan.md](docs/onboarding-design/illustrated-onboarding-plan.md)
+before doing any onboarding work. Questions, data collection and screen order are
+still being planned; do not restore the old interest/sign-up flow.
+
+**Current direction, October 28, 2026:** Use the user's shark-and-sapling welcome
+reference. The text-only fact-card welcome was explicitly rejected and removed.
+See [first-launch-skeleton.md](docs/onboarding-design/first-launch-skeleton.md)
+and `assets/onboarding/shark-tree-reference.png`. The portal notes below are
+historical and do not describe the active first-launch route.
+
+**Implementation update, 2026-10-05:** The owner subsequently authorized code changes.
+The scene, camera projection, portal animation, timing, and foreground UI have been rebuilt.
+See [implementation-validation.md](docs/onboarding-design/implementation-validation.md)
+for the current architecture, verification, preview command, and remaining artwork/device checks.
+The original checkpoint notes below are historical; they are not a diagnosis of the revised code.
+
 Written at the checkpoint commit `checkpoint: sonnet onboarding implementation` (branch `tiktok-rook`) for the next
 engineer/model. **The current onboarding implementation is NOT visually approved.** It was built to prove the
 architecture and the choreography with placeholder art. Audit it; do not assume it is correct, and do not preserve

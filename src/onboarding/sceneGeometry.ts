@@ -1,123 +1,63 @@
-// Pure layout maths for the onboarding scene — no react-native imports so
-// scripts/check-scene-geometry.ts can exercise it under tsx.
-//
-// All numbers here are STARTING VALUES taken from the onboarding spec. They are
-// expected to be re-tuned once the production art exists (optical balance beats
-// the spec's percentages).
-
+// A fixed art coordinate system: resizing changes the camera, never individual art proportions.
+export const WORLD = { width: 390, height: 844, feetX: 168, feetY: 637 } as const
+export const CTA_HEIGHT = 58
+// RN's JS string-origin parser in this version drops the integer portion of
+// decimal px/% values (294.975px becomes 975px). Numeric tuples bypass it.
+export function pointOrigin(x: number, y: number): [number, number, number] {
+  return [x, y, 0]
+}
 export interface SceneInput {
-  width: number
-  height: number
-  insetTop: number
-  insetBottom: number
+  width: number; height: number; insetTop: number; insetBottom: number
+  fontScale?: number; headlineHeight?: number
 }
-
 export interface PortalBox {
-  left: number
-  top: number
-  width: number
-  height: number
-  cx: number
-  cy: number
+  left: number; top: number; width: number; height: number; cx: number; cy: number
 }
-
 export interface SceneGeometry {
-  width: number
-  height: number
-  portal: PortalBox
-  /** Room scale at camera 0: the room is shrunk so it exactly fills the portal's width. */
-  roomScale0: number
-  /** Room-centre → portal-centre offset at camera 0 (screen px); eases to 0 at camera 1. */
-  roomOffset0: { x: number; y: number }
-  /** Wall scale at camera 1 — large enough that the arch hole (incl. its round top) clears the viewport. */
-  wallScaleMax: number
-  /** Top of the headline, directly under the portal. */
-  headlineTop: number
-  ctaTop: number
-  ctaHeight: number
-  ctaWidth: number
-  bubbleTop: number
-  bottomPad: number
+  width: number; height: number; portal: PortalBox
+  roomScale0: number; roomScale1: number; cameraTravel: number
+  cameraY: number; wallScaleMax: number
+  headlineTop: number; ctaTop: number; ctaHeight: number; ctaWidth: number
+  bubbleTop: number; contentTop: number; bottomPad: number
 }
-
-export const HEADLINE_GAP = 28 // portal → headline (spec: 24–36)
-export const HEADLINE_HEIGHT = 72 // "Find your" (24/28) + "Spark." (38/42), tight
-export const CTA_GAP = 40 // headline → CTA (spec: 32–48)
-export const CTA_HEIGHT = 58 // spec: 56–62
-const PORTAL_WIDTH_FRACTION = 0.72 // spec: 68–76%
-const PORTAL_TOP_FRACTION = 0.1 // spec: 8–11% below the safe area
-const PORTAL_HEIGHT_FRACTION = 0.48 // spec: 42–48% of usable height
-const MAX_PORTAL_WIDTH = 360
-const MIN_ARCH_ASPECT = 1.1 // height / width — below this the arch stops reading as an arch
-const BOTTOM_PAD = 24
-
-export function computeSceneGeometry({ width, height, insetTop, insetBottom }: SceneInput): SceneGeometry {
+export function computeSceneGeometry({ width, height, insetTop, insetBottom, fontScale = 1, headlineHeight = 70 * fontScale }: SceneInput): SceneGeometry {
   const usable = height - insetTop - insetBottom
-  const top = insetTop + usable * PORTAL_TOP_FRACTION
-
-  let portalW = Math.min(width * PORTAL_WIDTH_FRACTION, MAX_PORTAL_WIDTH)
-  // Whatever is left after the headline + CTA group (never squeeze the CTA).
-  const lowerGroup = HEADLINE_GAP + HEADLINE_HEIGHT + CTA_GAP + CTA_HEIGHT + BOTTOM_PAD
-  const roomForPortal = usable * (1 - PORTAL_TOP_FRACTION) - lowerGroup
-  let portalH = Math.min(usable * PORTAL_HEIGHT_FRACTION, portalW * 1.6, roomForPortal)
-  // Short screens: shrink the whole portal rather than flatten the arch.
-  portalH = Math.max(portalH, 120)
-  portalW = Math.min(portalW, portalH / MIN_ARCH_ASPECT)
-
-  const portal: PortalBox = {
-    left: (width - portalW) / 2,
-    top,
-    width: portalW,
-    height: portalH,
-    cx: width / 2,
-    cy: top + portalH / 2,
-  }
-
-  const roomScale0 = Math.max(portalW / width, portalH / height)
-  const headlineTop = top + portalH + HEADLINE_GAP
-  const ctaTop = headlineTop + HEADLINE_HEIGHT + CTA_GAP
-
+  const top = insetTop + Math.min(usable * 0.075, 70)
+  const ctaHeight = Math.max(CTA_HEIGHT, 24 * fontScale + 28)
+  const gaps = usable < 700 || fontScale > 1.3 ? 22 : 30
+  const available = height - insetBottom - top - headlineHeight - ctaHeight - gaps * 2 - 24
+  const portalH = Math.max(64, Math.min(usable * 0.5, 500, available))
+  const portalW = Math.min(width * 0.74, 360, portalH / 1.18)
+  const portal = { left: (width - portalW) / 2, top, width: portalW, height: portalH, cx: width / 2, cy: top + portalH / 2 }
+  const roomScale0 = portalW / WORLD.width
+  const roomScale1 = Math.min(roomScale0 * 2, Math.max(roomScale0 * 1.12, Math.min(width / WORLD.width, usable / 900, 1.35)))
+  // Reserve usable form space on short phones at the camera's arrival pose.
+  // Later steps reuse this framing; Rook never jumps aside to make room.
+  const heroFraction = 0.43 + 0.08 * Math.max(0, Math.min(1, (usable - 640) / 160))
+  const heroFeet = insetTop + usable * heroFraction
+  const cameraY = heroFeet - (WORLD.feetY - 6 - WORLD.height / 2) * roomScale1
+  const headlineTop = top + portalH + gaps
   return {
-    width,
-    height,
-    portal,
-    roomScale0,
-    roomOffset0: { x: portal.cx - width / 2, y: portal.cy - height / 2 },
-    wallScaleMax: 2.2 * Math.max(width / portalW, height / portalH),
-    headlineTop,
-    ctaTop,
-    ctaHeight: CTA_HEIGHT,
-    ctaWidth: Math.min(width * 0.8, 600),
-    bubbleTop: insetTop + usable * 0.1,
-    bottomPad: BOTTOM_PAD,
+    width, height, portal, roomScale0, roomScale1,
+    cameraTravel: 1 - roomScale0 / roomScale1, cameraY,
+    wallScaleMax: 2.8 * Math.max(width / portalW, height / portalH),
+    headlineTop, ctaTop: headlineTop + headlineHeight + gaps,
+    ctaHeight, ctaWidth: Math.min(width - 48, 420),
+    bubbleTop: insetTop + 16,
+    contentTop: heroFeet + Math.max(24, usable * 0.035), bottomPad: insetBottom + 24,
   }
 }
-
-/** End-of-push scale for a layer. depth 0 = background (just fills the screen), 1 = nearest foreground. */
-export const DEPTH_GAIN = 0.3
-export function layerEndScale(depth: number): number {
-  return 1 + depth * DEPTH_GAIN
-}
-
-/**
- * Scale / translate for a room layer at camera progress c (0 = through the
- * portal, 1 = inside). Scale interpolates geometrically (k0 → end) so the dolly
- * feels constant-speed; the offset eases linearly toward the screen centre.
- * Worklet-safe: plain maths only.
- */
+// Pinhole projection. Every plane shares the optical axis and camera displacement.
 export function roomLayerTransform(c: number, g: SceneGeometry, depth: number) {
   'worklet'
-  const end = 1 + depth * DEPTH_GAIN
-  const k0 = g.roomScale0
+  const distance = 1.6 - depth * 1.2
   return {
-    scale: k0 * Math.pow(end / k0, c),
-    translateX: (1 - c) * g.roomOffset0.x,
-    translateY: (1 - c) * g.roomOffset0.y,
+    scale: g.roomScale0 / (1 - c * g.cameraTravel / distance),
+    translateX: g.width / 2,
+    translateY: g.portal.cy + c * (g.cameraY - g.portal.cy),
   }
 }
-
-/** Wall (portal frame) scale at camera progress c, about the arch centre. */
 export function wallScale(c: number, g: SceneGeometry) {
   'worklet'
-  return Math.pow(g.wallScaleMax, c)
+  return 1 / (1 - c * (1 - 1 / g.wallScaleMax))
 }

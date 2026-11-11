@@ -17,9 +17,10 @@ const FACT_BY_ID = new Map((allFacts as Fact[]).map((f) => [f.id, f]))
 
 interface SettingsScreenProps {
   onClose: () => void
+  onPreviewOnboarding?: () => void
 }
 
-export function SettingsScreen({ onClose }: SettingsScreenProps) {
+export function SettingsScreen({ onClose, onPreviewOnboarding }: SettingsScreenProps) {
   const insets = useSafeAreaInsets()
   const preferredCategories = useFeedStore((s) => s.preferredCategories)
   const setPreferredCategories = useFeedStore((s) => s.setPreferredCategories)
@@ -27,7 +28,6 @@ export function SettingsScreen({ onClose }: SettingsScreenProps) {
   const setTextSize = useFeedStore((s) => s.setTextSize)
   const likedFactIds = useFeedStore((s) => s.likedFactIds)
   const toggleLike = useFeedStore((s) => s.toggleLike)
-  const setOnboardingComplete = useFeedStore((s) => s.setOnboardingComplete)
 
   function toggleCategory(slug: string) {
     setPreferredCategories(
@@ -125,19 +125,19 @@ export function SettingsScreen({ onClose }: SettingsScreenProps) {
           </View>
         )}
 
-        {__DEV__ && (
+          {__DEV__ && onPreviewOnboarding && (
           <>
             <Text style={[typography.caption, styles.sectionLabel]}>DEVELOPER</Text>
             <PressableScale
               onPress={() => {
-                setOnboardingComplete(false)
+                onPreviewOnboarding()
                 onClose()
               }}
               accessibilityRole="button"
-              accessibilityLabel="Reset onboarding"
+              accessibilityLabel="Preview onboarding"
               style={styles.devButton}
             >
-              <Text style={[typography.button, { color: colors.accentPrimary }]}>Reset onboarding</Text>
+              <Text style={[typography.button, { color: colors.accentPrimary }]}>Preview onboarding</Text>
             </PressableScale>
           </>
         )}

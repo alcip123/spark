@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react'
-import { Platform, StyleSheet, Text, View, useWindowDimensions, type ViewToken } from 'react-native'
+import { useCallback, useRef, useState } from 'react'
+import { Platform, StyleSheet, Text, View, useWindowDimensions, type FlatListProps } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FactCard } from '../components/FactCard'
@@ -14,6 +14,13 @@ import { useFeedStore } from '../store/feedStore'
 import { useUiStore } from '../store/uiStore'
 import { colors, layout, spacing, typography } from '../theme'
 import type { Fact } from '../types'
+import { useBookmarkStore } from '../store/bookmarkStore'
+import { SaveToast } from '../components/SaveToast'
+import { UnsaveToast } from '../components/UnsaveToast'
+import { SaveFactSheet } from '../components/CollectionSheets'
+import { DEFAULT_COLLECTION_ID } from '../store/bookmarkState'
+import * as Haptics from 'expo-haptics'
+import { FirstFeedHint } from '../onboarding/FirstFeedHint'
 
 // A fact held on screen at least this long counts as genuine interest and
 // earns its category one engagement point in the personalization weights.
@@ -22,10 +29,14 @@ const POINTS_DWELL = 1
 
 interface FeedScreenProps {
   onOpenSettings: () => void
+  showIntro?: boolean
+  onDismissIntro?: () => void
 }
 
-export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
-  const { height, width } = useWindowDimensions()
+export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }: FeedScreenProps) {
+  const { height: windowHeight, width } = useWindowDimensions()
+  const [viewportHeight, setViewportHeight] = useState(0)
+  const height = viewportHeight || windowHeight
   const insets = useSafeAreaInsets()
   // On phone-width screens this resolves to spacing.lg unchanged (no
   // regression there); on wide viewports/tablets it tracks the centered
@@ -36,6 +47,25 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
   const textSize = useFeedStore((s) => s.textSize)
   const recordEngagement = useFeedStore((s) => s.recordEngagement)
   const recordSeen = useFeedStore((s) => s.recordSeen)
+  const saveFact = useBookmarkStore(s => s.saveFact)
+  const [saveNotice, setSaveNotice] = useState<{ id: number; folder: string; folderId: string; fact: Fact } | null>(null)
+  const [folderPicker, setFolderPicker] = useState<{ fact: Fact; folderId: string } | null>(null)
+  const [unsaveNotice, setUnsaveNotice] = useState(0)
+  const handleSave = useCallback((fact: Fact) => {
+    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+    const current = useBookmarkStore.getState()
+    if (current.savedFacts[fact.id]) {
+      current.removeFact(fact.id)
+      setSaveNotice(null)
+      setUnsaveNotice(value => value + 1)
+      return
+    }
+    saveFact(fact)
+    setUnsaveNotice(0)
+    const store = useBookmarkStore.getState()
+    const folder = store.collections.find(c => c.id === DEFAULT_COLLECTION_ID)
+    setSaveNotice(previous => ({ id: (previous?.id ?? 0) + 1, folder: folder?.name ?? 'Funniest Facts', folderId: DEFAULT_COLLECTION_ID, fact }))
+  }, [saveFact])
 
   // Drives each card's settle-in depth effect (see FactCard) — one shared
   // scroll position, read by whichever cards are near the viewport.
@@ -48,9 +78,9 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
   // on every FeedScreen render.
   const renderItem = useCallback(
     ({ item, index }: { item: Fact; index: number }) => (
-      <FactCard fact={item} textSize={textSize} index={index} scrollY={scrollY} />
+      <FactCard fact={item} textSize={textSize} index={index} scrollY={scrollY} onSave={handleSave} pageHeight={height} />
     ),
-    [textSize, scrollY]
+    [textSize, scrollY, handleSave, height]
   )
 
   // Dwell tracking: when the visible fact changes, the previous one earns a
@@ -58,8 +88,8 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
   // dwell point only once per session.
   const current = useRef<{ id: string; slug: string; tags: string[]; since: number } | null>(null)
   const dwellCredited = useRef(new Set<string>())
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const onViewableItemsChanged = useCallback<NonNullable<FlatListProps<Fact>['onViewableItemsChanged']>>(
+    ({ viewableItems }) => {
       const visible = viewableItems.find((t) => t.isViewable)
       const fact = visible ? (visible.item as Fact) : null
       if (fact?.id === current.current?.id) return
@@ -86,8 +116,9 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
       if (fact) recordSeen(fact.id)
       // Dive Deeper reads this to know which fact the chat is about
       useUiStore.getState().setCurrentVisibleFact(fact)
+      if (visible && (visible.index ?? 0) > 0) onDismissIntro?.()
     },
-    [recordEngagement, recordSeen]
+    [recordEngagement, recordSeen, onDismissIntro]
   )
 
   if (feed.length === 0) {
@@ -107,8 +138,23 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={event => {
+      const measured = event.nativeEvent.layout.height
+      if (measured > 0) setViewportHeight(measured)
+    }}>
+      {!!unsaveNotice && <UnsaveToast key={unsaveNotice} />}
+      {saveNotice && <SaveToast key={saveNotice.id} folder={saveNotice.folder} onChangeFolder={() => {
+        setFolderPicker({ fact: saveNotice.fact, folderId: saveNotice.folderId })
+        setSaveNotice(null)
+      }} />}
+      {folderPicker && <SaveFactSheet fact={folderPicker.fact} sourceId={folderPicker.folderId} onClose={() => setFolderPicker(null)} onSelect={collection => {
+        useBookmarkStore.getState().moveFact(folderPicker.fact.id, folderPicker.folderId, collection.id)
+        if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+        setSaveNotice({ id: Date.now(), folder: collection.name, folderId: collection.id, fact: folderPicker.fact })
+        setFolderPicker(null)
+      }} />}
       <Animated.FlatList
+        testID="fact-feed"
         data={feed}
         keyExtractor={(item: Fact) => item.id}
         renderItem={renderItem}
@@ -130,6 +176,8 @@ export function FeedScreen({ onOpenSettings }: FeedScreenProps) {
         onScroll={scrollHandler}
         scrollEventThrottle={16}
       />
+
+      {showIntro && onDismissIntro && <FirstFeedHint top={insets.top + spacing.md} left={contentInset + 54} onDismiss={onDismissIntro} />}
 
       {/* Floating settings button, top-left per the reference layout; offset
           below the status bar / Dynamic Island via the live safe-area inset */}

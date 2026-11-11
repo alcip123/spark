@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState } from 'react'
+import { AccessibilityInfo, BackHandler, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated'
+import { StatusBar } from 'expo-status-bar'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Svg, { Path } from 'react-native-svg'
+import { PressableScale } from '../components/PressableScale'
+import { ArrowLeftIcon } from '../components/icons/ArrowLeftIcon'
+import { categories } from '../data/categories'
+import { track } from '../lib/analytics'
+import { useFeedStore } from '../store/feedStore'
+import { colorScheme, firstLaunch, sharkWelcome, typography } from '../theme'
+import { lightImpact } from './haptics'
+import { SharkTreeWelcome } from './SharkTreeWelcome'
+
+const TOPIC_LINES: Record<string, string> = {
+  science: 'The everyday, explained',
+  history: 'The past gets strange',
+  animals: 'Life does the unexpected',
+  space: 'Beyond our little planet',
+  geography: 'A world worth exploring',
+  food: 'More than a good meal',
+  technology: 'Ideas that changed things',
+  sports: 'Beyond the scoreboard',
+  language: 'Words have stories',
+  art: 'A different way to see',
+  psychology: 'Get to know your mind',
+  weird: 'The wonderfully unexpected',
+}
+
+// Illustrated welcome followed by the existing optional interest selection.
+export function FirstLaunchFlow({ onComplete }: { onComplete: () => void }) {
+  const insets = useSafeAreaInsets()
+  const { width, fontScale } = useWindowDimensions()
+  const singleColumn = width < 360 || fontScale >= 1.3
+  const savedCategories = useFeedStore(state => state.preferredCategories)
+  const setPreferredCategories = useFeedStore(state => state.setPreferredCategories)
+  const [selected, setSelected] = useState<string[]>(() => [...savedCategories])
+  const [step, setStep] = useState<'welcome' | 'interests'>('welcome')
+  const finishing = useRef(false)
+
+  useEffect(() => {
+    track('onboarding_step_viewed', { step, onboarding_version: 4 })
+    if (step === 'welcome') track('welcome_screen_viewed', { onboarding_version: 4 })
+    else AccessibilityInfo.announceForAccessibility('What sparks your curiosity? Choose favorites or skip.')
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (step !== 'interests') return false
+      setStep('welcome')
+      return true
+    })
+    return () => back.remove()
+  }, [step])
+
+  function finish(preferences: string[], skipped = false) {
+    if (finishing.current) return
+    finishing.current = true
+    setPreferredCategories(preferences)
+    track('onboarding_completed', { selected_count: preferences.length, skipped_interests: skipped, onboarding_version: 4 })
+    onComplete()
+  }
+
+  function toggle(slug: string) {
+    lightImpact()
+    setSelected(previous => previous.includes(slug) ? previous.filter(item => item !== slug) : [...previous, slug])
+  }
+
+  return (
+    <View testID="first-launch" style={[styles.page, step === 'welcome' && { backgroundColor: sharkWelcome.background }, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <StatusBar style={step === 'welcome' ? 'dark' : colorScheme === 'dark' ? 'light' : 'dark'} />
+      {step === 'interests' && <View style={styles.header}>
+        <PressableScale onPress={() => setStep('welcome')} pressedScale={0.96} accessibilityRole="button" accessibilityLabel="Back to welcome" style={styles.back}>
+          <ArrowLeftIcon size={21} color={firstLaunch.ink} />
+          <Text style={styles.smallLabel}>Back</Text>
+        </PressableScale>
+        <Text style={styles.step} accessibilityLabel="Step 2 of 2">2 of 2</Text>
+        <PressableScale onPress={() => finish(savedCategories, true)} pressedScale={0.96} accessibilityRole="button" accessibilityLabel="Skip choosing interests" style={styles.skip}>
+          <Text style={styles.smallLabel}>Skip</Text>
+        </PressableScale>
+      </View>}
+
+      <Animated.View key={step} testID={`onboarding-${step}`} entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} style={styles.stage}>
+        {step === 'welcome' ? <SharkTreeWelcome onContinue={() => {
+              track('welcome_get_started_pressed', { onboarding_version: 4 })
+              setStep('interests')
+            }} /> : <>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.interestsContent} showsVerticalScrollIndicator>
+            <View style={styles.introduction}>
+              <Text accessibilityRole="header" style={styles.headline}>What sparks your curiosity?</Text>
+              <Text style={styles.description}>Pick a few favorites. They’ll appear more often, with a little of everything mixed in.</Text>
+            </View>
+            <View style={styles.topics}>
+              {categories.map(category => {
+                const active = selected.includes(category.slug)
+                return <PressableScale key={category.slug} onPress={() => toggle(category.slug)} pressedScale={0.98}
+                  accessibilityRole={Platform.OS === 'web' ? 'button' : 'checkbox'} accessibilityLabel={category.name} accessibilityState={{ checked: active }}
+                  {...(Platform.OS === 'web' ? { 'aria-pressed': active } : {})}
+                  style={[styles.topic, singleColumn && styles.singleColumn, active && styles.topicSelected]}>
+                  <View style={styles.topicTop}>
+                    <Text style={styles.topicName}>{category.name}</Text>
+                    <View style={[styles.selection, active && styles.selectionActive]} accessible={false}>
+                      {active && <Svg width={13} height={13} viewBox="0 0 16 16"><Path d="M3 8.2 6.2 11.3 13 4.5" fill="none" stroke={firstLaunch.onAction} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
+                    </View>
+                  </View>
+                  <Text style={styles.topicDescription}>{TOPIC_LINES[category.slug]}</Text>
+                </PressableScale>
+              })}
+            </View>
+          </ScrollView>
+          <View style={styles.footer}>
+            <Text accessibilityLiveRegion="polite" style={styles.selectionNote}>{selected.length ? `${selected.length} selected · You can change these later` : 'Not sure? Start with a little of everything.'}</Text>
+            <LaunchButton label={selected.length ? 'Find my Spark' : 'Surprise me'} onPress={() => finish(selected)} />
+          </View>
+        </>}
+      </Animated.View>
+    </View>
+  )
+}
+
+function LaunchButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return <PressableScale accessibilityRole="button" accessibilityLabel={label} pressedScale={0.96} onPress={() => { lightImpact(); onPress() }} style={styles.primary}>
+    <Text style={styles.primaryText}>{label}</Text>
+    <View style={styles.forward} accessible={false}><ArrowLeftIcon size={21} color={firstLaunch.onAction} /></View>
+  </PressableScale>
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: firstLaunch.background },
+  stage: { flex: 1 },
+  header: { width: '100%', maxWidth: 568, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', minHeight: 70, paddingHorizontal: 24, gap: 12 },
+  step: { ...typography.caption, color: firstLaunch.muted, marginLeft: 'auto' },
+  back: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 7, paddingRight: 8 },
+  smallLabel: { ...typography.body, fontSize: 14, color: firstLaunch.ink },
+  skip: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
+  scroll: { flex: 1 },
+  introduction: { gap: 12 },
+  headline: { ...typography.h1, fontSize: 36, lineHeight: 41, letterSpacing: -1.3, color: firstLaunch.ink },
+  description: { ...typography.body, lineHeight: 25, color: firstLaunch.muted, maxWidth: 430 },
+  footer: { width: '100%', maxWidth: 568, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 14, paddingBottom: 20, gap: 14, backgroundColor: firstLaunch.background },
+  primary: { minHeight: 58, paddingHorizontal: 24, paddingVertical: 17, borderRadius: 24, backgroundColor: firstLaunch.action, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14 },
+  primaryText: { ...typography.h2, fontSize: 17, lineHeight: 24, color: firstLaunch.onAction, flexShrink: 1, textAlign: 'center' },
+  forward: { transform: [{ rotate: '180deg' }] },
+  interestsContent: { width: '100%', maxWidth: 568, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 22, paddingBottom: 16, gap: 26 },
+  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  topic: { flexBasis: '45%', flexGrow: 1, minHeight: 112, padding: 16, gap: 12, borderRadius: 18, backgroundColor: firstLaunch.surface, borderWidth: 1, borderColor: firstLaunch.border },
+  topicSelected: { backgroundColor: firstLaunch.selected, borderColor: firstLaunch.accent },
+  singleColumn: { flexBasis: '100%', minHeight: 96 },
+  topicTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  topicName: { ...typography.h2, fontSize: 16, lineHeight: 23, color: firstLaunch.ink, flex: 1, minWidth: 0 },
+  selection: { width: 19, height: 19, marginTop: 2, borderRadius: 10, borderWidth: 1, borderColor: firstLaunch.border, alignItems: 'center', justifyContent: 'center' },
+  selectionActive: { backgroundColor: firstLaunch.action, borderColor: firstLaunch.action },
+  topicDescription: { ...typography.body, fontSize: 13, lineHeight: 19, color: firstLaunch.muted },
+  selectionNote: { ...typography.caption, fontSize: 12, lineHeight: 18, textAlign: 'center', color: firstLaunch.muted },
+})
