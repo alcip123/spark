@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native'
-import Animated, { Easing, FadeInLeft, FadeInRight, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated'
+import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { sharkWelcome } from '../theme'
@@ -47,7 +47,10 @@ export function FirstLaunchFlow({ onComplete, onStepViewed }: {
   // Once per screen shown, including revisits: this is the drop-off measure.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { onStepViewed?.(page) }, [page])
-  const enter = (direction > 0 ? FadeInRight : FadeInLeft).duration(280).easing(Easing.out(Easing.cubic)).reduceMotion(ReduceMotion.System)
+  // Welcome → goals is a plain crossfade (forward into goals only comes from welcome).
+  const enter = page === 'goals' && direction > 0
+    ? FadeIn.duration(400).reduceMotion(ReduceMotion.System)
+    : (direction > 0 ? FadeInRight : FadeInLeft).duration(280).easing(Easing.out(Easing.cubic)).reduceMotion(ReduceMotion.System)
   const leave = FadeOut.duration(180).reduceMotion(ReduceMotion.System)
   return <View testID="first-launch" style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <StatusBar style="dark" />

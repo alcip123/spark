@@ -50,7 +50,7 @@ export function OtterGoalsScreen({ answers, update, onBack, onContinue }: {
     <View style={styles.main}>
     <View style={[styles.artworkSlot, { maxHeight: contentWidth * 580 / 852 }]}
       onLayout={event => setArtHeight(event.nativeEvent.layout.height)}>
-      <Image testID="otter-goals-artwork" source={SCENE} accessible={false} resizeMode="contain"
+      <Image testID="otter-goals-artwork" source={SCENE} accessible={false} resizeMode="cover"
         onLoadEnd={() => settle('scene')} style={{ width: contentWidth, height: artHeight }} />
     </View>
     <View style={styles.content}>
@@ -87,7 +87,8 @@ const styles = StyleSheet.create({
   progressPart: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#E6E0F2' },
   progressActive: { backgroundColor: sharkWelcome.accent },
   main: { flex: 1, minHeight: 0 },
-  artworkSlot: { flex: 1, minHeight: 0 },
+  // Full-bleed art: edge to edge, never letterboxed with white bars.
+  artworkSlot: { flex: 1, minHeight: 0, overflow: 'hidden' },
   content: { flexShrink: 0, paddingHorizontal: 22 },
   title: { ...typography.h1, color: sharkWelcome.ink, letterSpacing: -0.8, marginHorizontal: 4, marginTop: 12, marginBottom: 24 },
   options: { gap: 8 },
