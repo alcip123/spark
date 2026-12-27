@@ -4,12 +4,12 @@ import { useScenePlayback } from './useScenePlayback'
 
 const SUN = require('../../assets/onboarding/sun-concept-v1.png')
 const PLANT = require('../../assets/onboarding/compiled/plant.png')
-const SUN_POSES = [0, 6, 12] as const
-const SUN_HOLDS = [120, 160, 210, 280, 520] as const
+export const SUN_POSES = [0, 6, 12] as const
+export const SUN_HOLDS = [120, 160, 210, 280, 520] as const
 const PLANT_POSES = [0, -4, 0, 4] as const
 const PLANT_HOLDS = [380] as const
 
-function useHeldPose(active: boolean, poses: readonly number[], holds: readonly number[], randomize: boolean) {
+export function useHeldPose(active: boolean, poses: readonly number[], holds: readonly number[], randomize: boolean) {
   const angle = useSharedValue(0)
   const index = useSharedValue(0)
   const nextAt = useSharedValue(0)

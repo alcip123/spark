@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 import { PopButton } from '../components/PopButton'
 import { ArrowLeftIcon } from '../components/icons/ArrowLeftIcon'
-import { sharkWelcome, typography } from '../theme'
+import { onboardingType, sharkWelcome, typography } from '../theme'
+import { OptionButton } from './OptionButton'
 import { SparkWordmark } from './SparkWordmark'
 import { GOALS, KNOWLEDGE, MINUTES, PROGRESS, SOURCES, canContinue, type OnboardingAnswers, type QuestionStep } from './questionFlow'
 
@@ -21,20 +22,18 @@ const COPY: Record<QuestionStep, { eyebrow: string; title: string; detail: strin
 function Choice({ label, selected, onPress, multiple = false, compact, grid = false }: {
   label: string; selected: boolean; onPress: () => void; multiple?: boolean; compact: boolean; grid?: boolean
 }) {
-  return <Pressable accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityLabel={label}
-    accessibilityState={{ checked: selected }} aria-checked={selected} onPress={onPress}
-    style={({ pressed }) => [styles.choice, compact && styles.choiceCompact, grid && styles.gridChoice,
-      selected && styles.choiceSelected, pressed && styles.choicePressed]}>
-    <Text style={[styles.choiceLabel, compact && { fontSize: 15 }, selected && styles.choiceLabelSelected]}>{label}</Text>
+  return <OptionButton label={label} selected={selected} multiple={multiple} onPress={onPress} radius={compact ? 15 : 18}
+    style={grid && styles.gridSlot} faceStyle={[styles.choice, compact && styles.choiceCompact, grid && styles.gridChoice]}>
+    <Text style={[styles.choiceLabel, compact && { fontSize: onboardingType.body }, selected && styles.choiceLabelSelected]}>{label}</Text>
     <View style={[styles.check, selected && styles.checkSelected]}>
       {selected && <Svg width={15} height={15} viewBox="0 0 20 20" accessible={false}>
         <Path d="m4 10 4 4 8-9" fill="none" stroke="white" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>}
     </View>
-  </Pressable>
+  </OptionButton>
 }
 
-function Answers({ step, answers, update, compact, onInputFocus }: {
+export function Answers({ step, answers, update, compact, onInputFocus }: {
   step: QuestionStep; answers: OnboardingAnswers; update: (patch: Partial<OnboardingAnswers>) => void; compact: boolean
   onInputFocus: (focused: boolean) => void
 }) {
@@ -56,9 +55,9 @@ function Answers({ step, answers, update, compact, onInputFocus }: {
       <TextInput testID="fact-example" accessibilityLabel="Your fun fact" multiline maxLength={280}
         onFocus={() => onInputFocus(true)} onBlur={() => onInputFocus(false)}
         value={answers.example} onChangeText={example => update({ example })}
-        placeholder="One thing that always surprises me is…" placeholderTextColor="#777181"
+        placeholder="One thing that always surprises me is…" placeholderTextColor={sharkWelcome.placeholder}
         selectionColor={sharkWelcome.accent} textAlignVertical="top"
-        style={[styles.input, compact && { height: 118, fontSize: 16, lineHeight: 23 }]} />
+        style={[styles.input, compact && { height: 118, fontSize: onboardingType.label, lineHeight: 23 }]} />
       <Text style={styles.counter}>{answers.example.length} / 280</Text>
     </View>
     case 'routine': return <View style={styles.choices}>
@@ -85,6 +84,11 @@ function Answers({ step, answers, update, compact, onInputFocus }: {
   }
 }
 
+// Clean slate for the post-otter screens: hides the header wordmark and the
+// reserved artwork slot (a black box). Nothing is deleted; flip to true to
+// restore both exactly as they were.
+const SHOW_POST_OTTER_ART = false
+
 export function OnboardingQuestions({ step, answers, update, onBack, onContinue, onReview }: {
   step: QuestionStep; answers: OnboardingAnswers; update: (patch: Partial<OnboardingAnswers>) => void
   onBack: () => void; onContinue: () => void; onReview: () => void
@@ -95,7 +99,7 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
   const [bodyHeight, setBodyHeight] = useState(0)
   const [contentHeight, setContentHeight] = useState(0)
   const compact = height - insets.top - insets.bottom < 900 || fontScale > 1.15 || inputFocused
-  const showArtwork = !inputFocused && step !== 'summary'
+  const showArtwork = SHOW_POST_OTTER_ART && !inputFocused && step !== 'summary'
   const artworkSize = bodyHeight && contentHeight
     ? Math.max(48, Math.min(176, bodyHeight - contentHeight - (compact ? 24 : 40) - 16)) : 96
   const copy = COPY[step]
@@ -107,7 +111,7 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
         style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
         <ArrowLeftIcon color={sharkWelcome.ink} size={24} />
       </Pressable>
-      <SparkWordmark shine={false} />
+      {SHOW_POST_OTTER_ART && <SparkWordmark shine={false} />}
     </View>}
     {!inputFocused && <View style={[styles.progressArea, compact && { marginTop: 14, marginBottom: 8 }]}
       accessible accessibilityRole="progressbar" accessibilityLabel="Onboarding progress"
@@ -121,7 +125,7 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
       <View onLayout={event => setContentHeight(event.nativeEvent.layout.height)} style={styles.questionContent}>
       {!inputFocused && <Text style={[styles.eyebrow, compact && { marginBottom: 8 }]}>{copy.eyebrow}</Text>}
       <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.title, compact && styles.titleCompact]}>{copy.title}</Text>
-      {!inputFocused && <Text style={[styles.detail, compact && { fontSize: 14, lineHeight: 20, marginBottom: 14, marginTop: 8 }]}>{copy.detail}</Text>}
+      {!inputFocused && <Text style={[styles.detail, compact && { fontSize: onboardingType.detail, lineHeight: 20, marginBottom: 14, marginTop: 8 }]}>{copy.detail}</Text>}
       <View style={inputFocused && { marginTop: 18 }}>
         <Answers step={step} answers={answers} update={update} compact={compact} onInputFocus={setInputFocused} />
       </View>
@@ -130,8 +134,8 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
     <View style={[styles.footer, compact && { paddingBottom: 14, paddingTop: 8 }]}>
       <PopButton label={step === 'summary' ? 'Start exploring' : step === 'widget' ? 'Finish setup' : 'Continue'}
         onPress={onContinue} disabled={!valid} fullWidth labelSize={22}
-        backgroundColor={sharkWelcome.accent} pressedBackgroundColor="#757575"
-        textColor={sharkWelcome.onAccent} pressedTextColor="#DDDDDD" />
+        backgroundColor={sharkWelcome.accent} pressedBackgroundColor={sharkWelcome.disabled}
+        textColor={sharkWelcome.onAccent} pressedTextColor={sharkWelcome.onDisabled} />
       {step === 'summary'
         ? <Pressable accessibilityRole="button" onPress={onReview} style={styles.reviewLink}>
             <Text style={styles.reviewLabel}>Review my answers</Text>
@@ -142,44 +146,42 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, width: '100%', maxWidth: 568, alignSelf: 'center', backgroundColor: '#FFFFFF' },
+  page: { flex: 1, width: '100%', maxWidth: 568, alignSelf: 'center', backgroundColor: sharkWelcome.background },
   header: { alignItems: 'center', justifyContent: 'center', paddingTop: 14, height: 58 },
   back: { position: 'absolute', left: 16, top: 14, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  backPressed: { backgroundColor: '#F0EDF9' },
+  backPressed: { backgroundColor: sharkWelcome.pressedFill },
   progressArea: { flexDirection: 'row', gap: 6, marginHorizontal: 28, marginTop: 26, marginBottom: 12 },
-  progressPart: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#EEEBF6' },
+  progressPart: { flex: 1, height: 5, borderRadius: 3, backgroundColor: sharkWelcome.track },
   progressComplete: { backgroundColor: sharkWelcome.accent },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: 28, paddingTop: 20, paddingBottom: 20 },
   questionContent: { width: '100%' },
   artworkPlaceholder: { backgroundColor: '#000000', alignSelf: 'center', marginBottom: 16, flexShrink: 0 },
-  eyebrow: { ...typography.caption, color: sharkWelcome.accent, fontSize: 11, letterSpacing: 1.7, marginBottom: 12 },
-  title: { ...typography.h1, fontSize: 34, lineHeight: 39, letterSpacing: -1.1, color: sharkWelcome.ink },
-  titleCompact: { fontSize: 27, lineHeight: 31, letterSpacing: -0.8 },
-  detail: { ...typography.body, fontSize: 15, lineHeight: 22, color: '#716B80', marginTop: 12, marginBottom: 28 },
+  eyebrow: { ...typography.caption, color: sharkWelcome.accent, fontSize: onboardingType.micro, letterSpacing: 1.7, marginBottom: 12 },
+  title: { ...typography.h1, fontSize: onboardingType.title, lineHeight: 39, letterSpacing: -1.1, color: sharkWelcome.ink },
+  titleCompact: { fontSize: onboardingType.titleCompact, lineHeight: 31, letterSpacing: -0.8 },
+  detail: { ...typography.body, fontSize: onboardingType.body, lineHeight: 22, color: sharkWelcome.muted, marginTop: 12, marginBottom: 28 },
   choices: { gap: 10 },
-  choice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-    minHeight: 62, borderWidth: 2, borderColor: '#E9E5F0', borderRadius: 18, paddingHorizontal: 17, paddingVertical: 13, backgroundColor: '#FFFFFF' },
-  choiceCompact: { minHeight: 50, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 15 },
-  choiceSelected: { borderColor: sharkWelcome.accent, backgroundColor: '#F4F1FC' },
-  choicePressed: { backgroundColor: '#EEEBF5', transform: [{ translateY: 1 }] },
-  choiceLabel: { ...typography.body, flex: 1, fontSize: 16, lineHeight: 22, color: sharkWelcome.ink },
+  choice: { justifyContent: 'space-between', minHeight: 62, paddingHorizontal: 17, paddingVertical: 13 },
+  choiceCompact: { minHeight: 50, paddingVertical: 10, paddingHorizontal: 14 },
+  choiceLabel: { fontFamily: 'Nunito_700Bold', flex: 1, fontSize: onboardingType.label, lineHeight: 22, color: sharkWelcome.ink },
   choiceLabelSelected: { color: sharkWelcome.accent },
-  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: '#C9C2D9', alignItems: 'center', justifyContent: 'center' },
+  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: sharkWelcome.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkSelected: { borderColor: sharkWelcome.accent, backgroundColor: sharkWelcome.accent },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  gridChoice: { width: '48%', minHeight: 82, flexDirection: 'column', alignItems: 'flex-start', gap: 8 },
-  input: { ...typography.body, fontSize: 18, lineHeight: 27, color: sharkWelcome.ink, height: 178, borderWidth: 2,
-    borderColor: '#CEC6E7', borderRadius: 20, padding: 18, backgroundColor: '#FCFAFF' },
-  counter: { ...typography.caption, color: '#716B80', textAlign: 'right', marginTop: 9, fontVariant: ['tabular-nums'] },
-  gentleNote: { ...typography.caption, fontSize: 12, lineHeight: 17, color: '#716B80', textAlign: 'center', marginTop: 12 },
-  summary: { backgroundColor: '#F4F1FC', borderRadius: 28, padding: 28, alignItems: 'center' },
-  summaryNumber: { ...typography.display, fontSize: 80, lineHeight: 88, color: sharkWelcome.accent },
-  summaryUnit: { ...typography.body, color: sharkWelcome.ink, textAlign: 'center' },
-  summaryRule: { height: 1, alignSelf: 'stretch', backgroundColor: '#DED7EE', marginVertical: 22 },
-  summaryDetail: { ...typography.body, color: '#716B80', textAlign: 'center', fontSize: 14, lineHeight: 22 },
-  summaryWidget: { ...typography.caption, color: sharkWelcome.accent, marginTop: 20 },
+  gridSlot: { width: '48%' },
+  gridChoice: { minHeight: 82, flexDirection: 'column', alignItems: 'flex-start', gap: 8 },
+  input: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.input, lineHeight: 27, color: sharkWelcome.ink, height: 178, borderWidth: 2,
+    borderColor: sharkWelcome.borderStrong, borderRadius: 20, padding: 18, backgroundColor: sharkWelcome.inputFill },
+  counter: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.note, color: sharkWelcome.muted, textAlign: 'right', marginTop: 9, fontVariant: ['tabular-nums'] },
+  gentleNote: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.note, lineHeight: 17, color: sharkWelcome.muted, textAlign: 'center', marginTop: 12 },
+  summary: { backgroundColor: sharkWelcome.tint, borderRadius: 28, padding: 28, alignItems: 'center' },
+  summaryNumber: { fontFamily: 'Nunito_800ExtraBold', fontSize: onboardingType.hero, lineHeight: 88, color: sharkWelcome.accent },
+  summaryUnit: { fontFamily: 'Nunito_700Bold', fontSize: onboardingType.body, color: sharkWelcome.ink, textAlign: 'center' },
+  summaryRule: { height: 1, alignSelf: 'stretch', backgroundColor: sharkWelcome.divider, marginVertical: 22 },
+  summaryDetail: { fontFamily: 'Nunito_600SemiBold', color: sharkWelcome.muted, textAlign: 'center', fontSize: onboardingType.detail, lineHeight: 22 },
+  summaryWidget: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.note, color: sharkWelcome.accent, marginTop: 20 },
   footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20 },
-  footerNote: { ...typography.caption, fontSize: 11, color: '#716B80', textAlign: 'center', marginTop: 14 },
+  footerNote: { ...typography.caption, fontSize: onboardingType.micro, color: sharkWelcome.muted, textAlign: 'center', marginTop: 14 },
   reviewLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   reviewLabel: { ...typography.caption, color: sharkWelcome.accent },
 })

@@ -1,7 +1,7 @@
 export const GOALS = [
+  { id: 'facts', label: 'Sharpen up on facts' },
+  { id: 'conversations', label: 'Become more interesting' },
   { id: 'learn', label: 'Learn something new' },
-  { id: 'conversations', label: 'Have better conversations' },
-  { id: 'curiosity', label: 'Keep my mind curious' },
   { id: 'scrolling', label: 'Make scrolling worthwhile' },
 ] as const
 export const SOURCES = ['TikTok', 'Instagram', 'YouTube', 'Friend or family', 'App Store', 'Somewhere else'] as const

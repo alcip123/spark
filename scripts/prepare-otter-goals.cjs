@@ -2,6 +2,7 @@
 // Keep labels, borders and controls native; preserve the full supplied reference.
 const path = require('node:path')
 const sharp = require('sharp')
+const { cutGoalIcons } = require('./cut-goal-icons.cjs')
 const root = path.resolve(__dirname, '../assets/onboarding')
 const source = path.join(root, 'otter-goals-reference.png')
 const crops = [
@@ -13,5 +14,6 @@ const crops = [
 ]
 Promise.all(crops.map(([file, left, top, width, height]) =>
   sharp(source).extract({ left, top, width, height }).png().toFile(path.join(root, file))))
+  .then(cutGoalIcons)
   .then(() => console.log('Saved the exact otter scene and four option icons.'))
   .catch(error => { console.error(error); process.exitCode = 1 })

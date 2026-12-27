@@ -1,8 +1,9 @@
+import { useMemo } from 'react'
 import * as Haptics from 'expo-haptics'
 import type { ReactNode } from 'react'
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { colors, radii, spacing, typography } from '../theme'
+import { radii, spacing, useTheme, type Theme, popButton } from '../theme'
 
 interface PopButtonProps {
   label: string
@@ -48,15 +49,20 @@ export function PopButton({
   disabled = false,
   accessibilityLabel,
   icon,
-  backgroundColor = colors.accentPrimary,
-  pressedBackgroundColor = backgroundColor,
-  textColor = '#000000',
+  backgroundColor: backgroundColorProp,
+  pressedBackgroundColor: pressedBackgroundColorProp,
+  textColor = popButton.ink,
   pressedTextColor = textColor,
-  disabledBackgroundColor = '#757575',
-  disabledTextColor = '#DDDDDD',
+  disabledBackgroundColor = popButton.disabled,
+  disabledTextColor = popButton.onDisabled,
   labelSize = 17,
   fullWidth = false,
 }: PopButtonProps) {
+  const theme = useTheme()
+  const { colors } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
+  const backgroundColor = backgroundColorProp ?? colors.accentPrimary
+  const pressedBackgroundColor = pressedBackgroundColorProp ?? backgroundColor
   const press = useSharedValue(0)
   const held = useSharedValue(false)
 
@@ -102,7 +108,7 @@ export function PopButton({
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ typography }: Theme) => StyleSheet.create({
   wrap: {
     alignSelf: 'center',
     position: 'relative',
@@ -116,13 +122,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: -SHADOW_OFFSET,
-    backgroundColor: '#000000',
+    backgroundColor: popButton.ink,
     borderRadius: radii.pill,
   },
   button: {
     borderRadius: radii.pill,
     borderWidth: BORDER_WIDTH,
-    borderColor: '#000000',
+    borderColor: popButton.ink,
     paddingVertical: spacing.md + 2,
     paddingHorizontal: spacing.xl,
     alignItems: 'center',

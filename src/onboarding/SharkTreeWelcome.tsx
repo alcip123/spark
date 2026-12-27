@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react'
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { PopButton } from '../components/PopButton'
+import { OnboardingFooter } from './OnboardingFooter'
 import { sharkWelcome, typography } from '../theme'
 import { SparkWordmark } from './SparkWordmark'
 import { StopMotionPlant, StopMotionSun } from './StopMotionScenery'
@@ -61,7 +61,7 @@ export function SharkTreeWelcome({ onContinue, initialIntroduction = false }: {
   const [bubblesSettled, setBubblesSettled] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
   const [typingReady, setTypingReady] = useState(false)
-  const [showIntroduction, setShowIntroduction] = useState(initialIntroduction)
+  const [showIntroduction] = useState(initialIntroduction)
   const [revealComplete, setRevealComplete] = useState(false)
   const finishReveal = useCallback(() => setRevealComplete(true), [])
   const finishPlantLoad = useCallback(() => setPlantSettled(true), [])
@@ -114,12 +114,7 @@ export function SharkTreeWelcome({ onContinue, initialIntroduction = false }: {
             : <Text style={styles.untyped}>{WELCOME_TEXT}</Text>}
       </Text>
     </View>
-    <View style={styles.footer}>
-      <PopButton label={showIntroduction ? 'Continue' : 'Get Started!'}
-        onPress={() => showIntroduction ? onContinue() : setShowIntroduction(true)} fullWidth
-        backgroundColor={sharkWelcome.accent} pressedBackgroundColor="#757575"
-        textColor={sharkWelcome.onAccent} pressedTextColor="#DDDDDD" labelSize={24} />
-    </View>
+    <OnboardingFooter label="Get Started!" onPress={onContinue} />
   </View>
 }
 
@@ -131,5 +126,4 @@ const styles = StyleSheet.create({
   headline: { ...typography.h1, textAlign: 'center', letterSpacing: -1.5, color: sharkWelcome.ink, marginTop: 34, paddingHorizontal: 24 },
   accent: { color: sharkWelcome.accent },
   untyped: { color: 'transparent' },
-  footer: { width: '100%', maxWidth: 568, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
 })

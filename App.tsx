@@ -5,6 +5,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter'
+import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
@@ -22,7 +23,7 @@ import { ProfileScreen } from './src/screens/ProfileScreen'
 import { SettingsScreen } from './src/screens/SettingsScreen'
 import { useFeedStore } from './src/store/feedStore'
 import { useUiStore } from './src/store/uiStore'
-import { colors, colorScheme } from './src/theme'
+import { useTheme } from './src/theme'
 import type { Fact } from './src/types'
 
 // Keep the native splash up until AnimatedSplash has mounted and can take
@@ -33,7 +34,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {})
 const ONBOARDING_PREVIEW = __DEV__ && process.env.EXPO_PUBLIC_ONBOARDING_PREVIEW === '1'
 
 export default function App() {
+  const { colors, scheme: colorScheme } = useTheme()
   const [fontsLoaded] = useFonts({
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,

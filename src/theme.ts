@@ -1,4 +1,4 @@
-import { Appearance, Platform } from 'react-native'
+import { Appearance, Platform, useColorScheme } from 'react-native'
 
 // "Cool Modern" design tokens, translated from CSS custom properties into
 // RN-usable constants. This is the single source of truth for color,
@@ -89,10 +89,10 @@ const darkColors: typeof lightColors = {
   shadowAccent: 'rgba(150,143,208,0.30)',
 }
 
-// Resolved once at launch from the system setting (app.json sets
-// userInterfaceStyle "automatic"). Styles are built statically at module load
-// throughout the app, so a mid-session system theme change applies on next
-// launch (web: reload) rather than live — an accepted tradeoff for now.
+// Launch-time snapshot of the system setting (app.json sets
+// userInterfaceStyle "automatic"). Live-switching UI must use useTheme()
+// below; these static exports remain only for the onboarding flow, which is
+// a fixed light palette shown once, before the main app.
 export const colorScheme: 'light' | 'dark' = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light'
 
 export const colors = (colorScheme === 'dark' ? darkColors : lightColors) as typeof lightColors
@@ -109,6 +109,7 @@ export const spacing = {
 
 export const radii = {
   pill: 999,
+  control: 16, // inputs, search rows, folder tiles
   card: 18, // spec range 16-20px
   sheet: 32,
 } as const
@@ -148,29 +149,30 @@ function systemFont(weight: keyof typeof interWeights) {
 // grayscale-only in RN's standard API, so `shadowAccent`'s lavender tint will
 // only render on iOS; Android falls back to a plain gray elevation shadow.
 // Accepted MVP tradeoff, not a bug.
-export const shadows = {
+const makeShadows = (c: typeof lightColors) => ({
   card: {
-    shadowColor: colors.shadowSoft,
+    shadowColor: c.shadowSoft,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 1,
     shadowRadius: 16,
     elevation: 4,
   },
   sheet: {
-    shadowColor: colors.shadow,
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 1,
     shadowRadius: 32,
     elevation: 8,
   },
   button: {
-    shadowColor: colors.shadowAccent,
+    shadowColor: c.shadowAccent,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 1,
     shadowRadius: 20,
     elevation: 6,
   },
-} as const
+} as const)
+export const shadows = makeShadows(colors)
 
 // Blur-based "glass" materials for floating chrome — Feed's settings/like/
 // share buttons and the bottom dock — replacing solid bgAlt + shadows.card/
@@ -189,7 +191,7 @@ export const shadows = {
 // Android note in GlassSurface.tsx). `borderColor` is a low-alpha hairline
 // off `textPrimary`/white (dark mode) rather than white-on-white, so the
 // edge stays visible against the now-lighter baseFill.
-export const glass = {
+const makeGlass = (colorScheme: 'light' | 'dark') => ({
   chrome: {
     intensity: 30,
     tint: colorScheme,
@@ -202,9 +204,10 @@ export const glass = {
     baseFill: colorScheme === 'dark' ? 'rgba(39,41,53,0.6)' : 'rgba(255,255,255,0.62)',
     borderColor: colorScheme === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(43,46,56,0.16)',
   },
-} as const
+} as const)
+export const glass = makeGlass(colorScheme)
 
-export const typography = {
+const makeTypography = (colors: typeof lightColors) => ({
   display: { ...systemFont('semiBold'), fontSize: 44, lineHeight: 44 * 1.1, color: colors.textPrimary },
   h1: { ...systemFont('semiBold'), fontSize: 32, lineHeight: 32 * 1.15, color: colors.textPrimary },
   h2: { ...systemFont('semiBold'), fontSize: 24, lineHeight: 24 * 1.2, color: colors.textPrimary },
@@ -214,7 +217,8 @@ export const typography = {
   statNum: { ...systemFont('semiBold'), fontSize: 20, lineHeight: 20, color: colors.textPrimary },
   statLabel: { ...systemFont('semiBold'), fontSize: 11, lineHeight: 11 * 1.3, color: colors.textMuted },
   caption: { ...systemFont('semiBold'), fontSize: 13, lineHeight: 13 * 1.3, color: colors.textSecondary },
-} as const
+} as const)
+export const typography = makeTypography(colors)
 
 export const layout = {
   maxContentWidth: 360, // spec range 340-380px, used for onboarding/settings mockup-style screens
@@ -240,12 +244,51 @@ export const onboarding = {
   bubbleText: '#35213F',
 } as const
 
+// Brand "spark" gradient (dock Spark button, liked heart, saved bookmark) and
+// its mid stop, reused as the accent for confirmation text.
+export const sparkGradient = ['#7500F5', '#9D25FF', '#D05AF5'] as const
+
+// PopButton's hard-outline look: a black rim and drop plate, grays when pressed or disabled.
+export const popButton = {
+  ink: '#000000',
+  disabled: '#757575',
+  onDisabled: '#DDDDDD',
+} as const
+
 // Approved shark-and-sapling welcome reference, October 28, 2026.
 export const sharkWelcome = {
   background: '#FFFFFF',
   ink: '#2D2B42',
   accent: '#6050B5',
   onAccent: '#FFFFFF',
+  muted: '#716B80', // secondary copy
+  placeholder: '#777181',
+  tint: '#F4F1FC', // selected-option fill, summary card
+  tintPressed: '#EEEBF5',
+  pressedFill: '#F0EDF9', // round icon button, pressed
+  track: '#EEEBF6', // progress bar, unfilled
+  border: '#E9E5F0', // option outline
+  borderStrong: '#CEC6E7', // input outline, unchecked ring
+  inputFill: '#FCFAFF',
+  divider: '#DED7EE',
+  disabled: popButton.disabled, // PopButton pressed/disabled fill
+  onDisabled: popButton.onDisabled,
+} as const
+
+// Font sizes for the illustrated onboarding flow (shark welcome, questions,
+// otter goals). Line heights stay beside the screen that sets them.
+export const onboardingType = {
+  micro: 11,
+  note: 12,
+  detail: 14,
+  body: 15,
+  label: 16,
+  labelLg: 17,
+  input: 18,
+  lead: 20,
+  titleCompact: 27,
+  title: 34,
+  hero: 80,
 } as const
 
 // Interest-selection palette; separate from the illustrated welcome.
@@ -269,3 +312,24 @@ export const displayType = {
   fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
   fontWeight: '700',
 } as const
+
+// Live theme: components call useTheme() and rebuild styles when the system
+// scheme flips, so a mid-session light/dark change applies immediately.
+// Both themes are built once so the returned object is referentially stable
+// per scheme (safe as a useMemo dependency).
+function buildTheme(scheme: 'light' | 'dark') {
+  const c = scheme === 'dark' ? darkColors : lightColors
+  return {
+    scheme,
+    colors: c,
+    shadows: makeShadows(c),
+    glass: makeGlass(scheme),
+    typography: makeTypography(c),
+  }
+}
+export type Theme = ReturnType<typeof buildTheme>
+const themes = { light: buildTheme('light'), dark: buildTheme('dark') }
+
+export function useTheme(): Theme {
+  return useColorScheme() === 'dark' ? themes.dark : themes.light
+}

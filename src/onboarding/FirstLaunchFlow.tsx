@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BackHandler, Keyboard, StyleSheet, View } from 'react-native'
+import { Keyboard, StyleSheet, View } from 'react-native'
 import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { sharkWelcome } from '../theme'
 import { SharkTreeWelcome } from './SharkTreeWelcome'
-import { OnboardingQuestions } from './OnboardingQuestions'
-import { OtterGoalsScreen } from './OtterGoalsScreen'
+import { ScrollOnboarding } from './ScrollOnboarding'
 import { useOnboardingDraft } from '../store/onboardingDraftStore'
-import { canContinue, isComplete, nextQuestion, previousQuestion, type QuestionStep } from './questionFlow'
+import { isComplete, type QuestionStep } from './questionFlow'
 
 // New question flow, with its own local draft. The archived flow, feed store,
 // analytics and onboarding-complete flag remain disconnected. This flow only
@@ -33,20 +32,9 @@ export function FirstLaunchFlow({ onComplete, onStepViewed }: {
     setDirection(backwards ? -1 : 1)
     setPage(next)
   }, [reducedMotion])
-  const back = useCallback(() => {
-    if (page !== 'welcome') navigate(previousQuestion(page, answers), true)
-  }, [page, answers, navigate])
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (page === 'welcome') return false
-      back()
-      return true
-    })
-    return () => subscription.remove()
-  }, [page, back])
   // Once per screen shown, including revisits: this is the drop-off measure.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { onStepViewed?.(page) }, [page])
+  useEffect(() => { if (page === 'welcome') onStepViewed?.(page) }, [page])
   // Welcome → goals is a plain crossfade (forward into goals only comes from welcome).
   const enter = page === 'goals' && direction > 0
     ? FadeIn.duration(400).reduceMotion(ReduceMotion.System)
@@ -55,19 +43,12 @@ export function FirstLaunchFlow({ onComplete, onStepViewed }: {
   return <View testID="first-launch" style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <StatusBar style="dark" />
     {hydrated && <View style={styles.stage}>
-      <Animated.View key={page} entering={page === 'welcome' && !returning.current ? undefined : enter}
+      <Animated.View key={page === 'welcome' ? 'welcome' : 'scroll'} entering={page === 'welcome' && !returning.current ? undefined : enter}
         exiting={leave} style={StyleSheet.absoluteFill}>
         {page === 'welcome'
-          ? <SharkTreeWelcome initialIntroduction={returning.current} onContinue={() => navigate('goals')} />
-          : page === 'goals'
-            ? <OtterGoalsScreen answers={answers} update={update} onBack={back}
-                onContinue={() => { if (canContinue('goals', answers)) navigate('discovery') }} />
-          : <OnboardingQuestions step={page} answers={answers} update={update} onBack={back}
-            onReview={() => navigate('goals', true)}
-            onContinue={() => {
-              if (page === 'summary') { if (isComplete(answers)) onComplete() }
-              else if (canContinue(page, answers)) navigate(nextQuestion(page, answers))
-            }} />}
+          ? <SharkTreeWelcome onContinue={() => navigate('goals')} />
+          : <ScrollOnboarding answers={answers} update={update} onExit={() => navigate('welcome', true)}
+              onStepViewed={onStepViewed} onComplete={() => { if (isComplete(answers)) onComplete() }} />}
       </Animated.View>
     </View>}
   </View>
