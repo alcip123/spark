@@ -37,6 +37,7 @@ export function Answers({ step, answers, update, compact, onInputFocus }: {
   step: QuestionStep; answers: OnboardingAnswers; update: (patch: Partial<OnboardingAnswers>) => void; compact: boolean
   onInputFocus: (focused: boolean) => void
 }) {
+  const short = useWindowDimensions().height < 700
   switch (step) {
     case 'goals': return <View style={styles.choices}>
       {GOALS.map(goal => <Choice key={goal.id} label={goal.label} multiple compact={compact}
@@ -58,7 +59,7 @@ export function Answers({ step, answers, update, compact, onInputFocus }: {
         value={answers.example} onChangeText={example => update({ example })}
         placeholder="One thing that always surprises me is…" placeholderTextColor={sharkWelcome.placeholder}
         selectionColor={sharkWelcome.accent} textAlignVertical="top"
-        style={[styles.input, compact && { height: 118, fontSize: onboardingType.label, lineHeight: 23 }]} />
+        style={[styles.input, compact && { height: short ? 84 : 118, fontSize: onboardingType.label, lineHeight: 23 }]} />
       <Text style={styles.counter}>{answers.example.length} / 280</Text>
     </View>
     case 'routine': return <View style={styles.choices}>

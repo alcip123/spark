@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { BackHandler, Image, Keyboard, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native'
 import Animated, {
   cancelAnimation, Easing, FadeIn, FadeInDown, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue,
   withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated'
+import { PopButton } from '../components/PopButton'
 import { ArrowLeftIcon } from '../components/icons/ArrowLeftIcon'
 import Svg, { Path } from 'react-native-svg'
 import { SparkMascot, type MascotAnimation } from '../mascot/SparkMascot'
@@ -24,11 +25,11 @@ const TITLES: Record<QuestionStep, string> = {
 }
 const factLine = 'Now, isn’t that fascinating?'
 const lineFor = (page: Page) => page.kind === 'question' ? TITLES[page.step] : page.kind === 'fact' ? factLine : 'Shall we?'
-const RESTING: Partial<Record<QuestionStep, MascotAnimation>> = { discovery: 'curious', knowledge: 'thinking', widget: 'pointing' }
+const RESTING: Partial<Record<QuestionStep, MascotAnimation>> = { discovery: 'curious', widget: 'pointing' }
 // What Rook does on the way to each page, and for how many ms before he speaks.
 type Act = readonly [MascotAnimation, number]
 const ACTS: Partial<Record<QuestionStep, Act>> = {
-  discovery: ['earCup', 950], knowledge: ['pageFlip', 1000], example: ['pushGlasses', 950],
+  discovery: ['earCup', 950], knowledge: ['reading', 1000], example: ['pushGlasses', 950],
   routine: ['checkWatch', 1000], widget: ['peekOut', 1000], summary: ['dance', 1150],
 }
 const GOING_BACK: Act = ['glanceUp', 400]
@@ -181,7 +182,7 @@ function Guide({ page, at, act, phase, answers, dragging, reaction, tapKey, pull
     return { opacity: open.value * (1 - Math.min(1, away)), transform: [{ translateY: pull.value * 5 }, { rotate: `${pull.value * 2}deg` }] }
   }, [at, height])
   const animation: MascotAnimation = act ?? (goals && phase !== 'ready' ? introAnimation[phase] : dragging ? 'glanceDown'
-    : reaction ? 'happy' : !complete ? 'speaking' : (step && RESTING[step]) || 'idle')
+    : reaction ? 'happy' : step === 'knowledge' ? 'reading' : !complete ? 'speaking' : (step && RESTING[step]) || 'idle')
   return <View style={styles.guide} pointerEvents="none">
     <View style={[styles.greeting, { marginTop: height * 0.06 }]} onLayout={e => onHeight(e.nativeEvent.layout.height)}>
       <RookEntrance phase={phase} height={height} size={size}>
@@ -215,6 +216,31 @@ function ScrollCue({ onNext }: { onNext: () => void }) {
       <Text style={styles.scrollText}>Scroll up</Text>
     </Pressable>
   </Animated.View>
+}
+
+/** The only way on from the fun fact: gray while it's empty, purple once there is one. Rides above the keyboard. */
+function SkipOrContinue({ written, onNext }: { written: boolean; onNext: () => void }) {
+  const box = useRef<ComponentRef<typeof View>>(null)
+  const lift = useSharedValue(0)
+  useEffect(() => {
+    const ios = Platform.OS === 'ios'
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', e => {
+      box.current?.measureInWindow((_x, y, _w, h) => {
+        lift.value = withTiming(Math.max(0, y + h - e.endCoordinates.screenY), { duration: 220 })
+      })
+    })
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => { lift.value = withTiming(0, { duration: 220 }) })
+    return () => { show.remove(); hide.remove() }
+  }, [lift])
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }))
+  // The outer box never moves, so it is what gets measured.
+  return <View ref={box} collapsable={false} style={styles.nextButton}>
+    <Animated.View style={style}>
+      <PopButton label={written ? 'Continue' : 'Skip'} onPress={onNext} fullWidth labelSize={22}
+        backgroundColor={written ? sharkWelcome.accent : sharkWelcome.disabled} pressedBackgroundColor={sharkWelcome.disabled}
+        textColor={written ? sharkWelcome.onAccent : sharkWelcome.onDisabled} pressedTextColor={sharkWelcome.onDisabled} />
+    </Animated.View>
+  </View>
 }
 
 function QuestionPage({ step, answers, update, active, hasScrolled, height, top, hint, onNext, onReact, onTapRook, phase }: {
@@ -282,6 +308,7 @@ function QuestionPage({ step, answers, update, active, hasScrolled, height, top,
         </Animated.Text>
       </Animated.View>}
       {nudging && <ScrollCue onNext={onNext} />}
+      {step === 'example' && <SkipOrContinue written={answers.example.trim().length > 0} onNext={onNext} />}
     </View>
     {speech && (
       <Animated.View entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
@@ -345,6 +372,9 @@ export function ScrollOnboarding({ answers, update, onExit, onComplete, onStepVi
   const [height, setHeight] = useState(0)
   const [index, setIndex] = useState(0)
   const [scrolling, setScrolling] = useState(false)
+  // The fun fact page is left by its button, not a swipe. Set only once a page has settled, so it never stops a page mid-slide.
+  const [locked, setLocked] = useState(false)
+  const settle = (at: number) => { const p = pages[at]; setLocked(p?.kind === 'question' && p.step === 'example') }
   // Remember even a partial drag that snaps back to the first question.
   const [hasScrolled, setHasScrolled] = useState(false)
   const finished = useRef(false)
@@ -431,13 +461,13 @@ export function ScrollOnboarding({ answers, update, onExit, onComplete, onStepVi
       {height > 0 && <Guide page={pages[Math.min(rook.at, pages.length - 1)]} at={rook.at} act={rook.act} phase={phase} answers={answers}
         dragging={scrolling} reaction={reaction} tapKey={tapKey} pull={hint.strength} offset={offset} size={size} height={height}
         onHeight={h => setGuideHeight(old => Math.max(old, h))} />}
-      {height > 0 && <ScrollView ref={scroller} scrollEnabled={pages.length > 1} pagingEnabled showsVerticalScrollIndicator={false} bounces={false}
+      {height > 0 && <ScrollView ref={scroller} scrollEnabled={pages.length > 1 && !locked} pagingEnabled showsVerticalScrollIndicator={false} bounces={false}
         keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
         // A new swipe never waits for him to finish.
         onScrollBeginDrag={() => { setHasScrolled(true); endAct() }}
         // iOS says where the swipe will land as the finger lifts; elsewhere he starts as the page passes halfway.
         onScrollEndDrag={e => { const to = e.nativeEvent.targetContentOffset; if (to) depart(Math.max(index - 1, Math.min(index + 1, Math.round(to.y / height)))) }}
-        onMomentumScrollEnd={e => depart(Math.round(e.nativeEvent.contentOffset.y / height))}
+        onMomentumScrollEnd={e => { const at = Math.round(e.nativeEvent.contentOffset.y / height); depart(at); settle(at) }}
         onScroll={e => {
           if (!hasScrolled && e.nativeEvent.contentOffset.y !== 0) setHasScrolled(true)
           const y = Math.max(0, Math.min(pages.length - 1, e.nativeEvent.contentOffset.y / height))
@@ -447,7 +477,8 @@ export function ScrollOnboarding({ answers, update, onExit, onComplete, onStepVi
           offset.value = y
           const now = Math.round(y)
           if (now !== index) { setIndex(now); depart(now) }
-          setScrolling(Math.abs(y - Math.round(y)) > 0.03)
+          setScrolling(Math.abs(y - now) > 0.03)
+          if (Math.abs(y - now) * height < 2) settle(now)
         }}>
         {pages.map((p, i) => {
           const near = Math.abs(i - index) <= 1
@@ -490,6 +521,7 @@ const styles = StyleSheet.create({
   goalTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 22, lineHeight: 27, letterSpacing: -0.4, textAlign: 'center', color: '#000' },
   optionLabel: { fontFamily: 'Nunito_700Bold', flex: 1, fontSize: onboardingType.label, lineHeight: 21, color: sharkWelcome.ink },
   scrollHint: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, height: 56, marginBottom: 18 },
+  nextButton: { paddingBottom: 14 },
   scrollText: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: sharkWelcome.accent },
   pickHint: { fontFamily: 'Nunito_600SemiBold', textAlign: 'center', fontSize: 15, color: '#70707E', marginBottom: 24 },
   peekSlot: { height: 78, justifyContent: 'flex-end' },

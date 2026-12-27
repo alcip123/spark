@@ -144,15 +144,31 @@ export function SparkMascot({ animation = 'idle', size = 120, active = true, pla
       </Art>
       <Layer pose={pose} move={p => { 'worklet'; return { opacity: p.book, transform: [{ translateY: (1 - p.book) * 14 * k }] } }}>
         <Art>
-          <Rect x={55} y={169} width={90} height={48} rx={7} fill={C.book} />
-          <Rect x={61} y={164} width={39} height={45} rx={4} fill={C.paper} />
+          <Path d="M43 155Q71 150 100 163Q129 150 157 155V201Q157 206 152 206Q127 205 100 216Q73 205 48 206Q43 206 43 201Z" fill={C.book} />
+          {[false, true].map(left => <G key={String(left)} transform={left ? 'translate(200 0) scale(-1 1)' : undefined}>
+            <Path d="M100 162Q122 146 152 149V196Q124 194 100 208Z" fill="#EACB99" />
+            <Path d="M100 162Q122 143 148 145V192Q124 191 100 208Z" fill={C.paper} />
+            <Path d="M109 164Q123 156 139 155M109 172Q123 164 139 163M109 180Q119 174 131 172" stroke="#D4B683" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+          </G>)}
         </Art>
-        <Layer pose={pose} origin={[100, 186]} move={p => { 'worklet'; return { transform: [{ scaleX: p.page }] } }}>
+        <Layer pose={pose} origin={[100, 162]} move={p => {
+          'worklet'
+          const lift = Math.sqrt(Math.max(0, 1 - p.page * p.page))
+          return { opacity: Math.min(1, lift * 6), transform: [
+            { scaleX: p.page }, { skewY: `${-24 * lift}deg` },
+          ] }
+        }}>
           <Art>
-            <Rect x={100} y={164} width={39} height={45} rx={4} fill={C.paper} />
-            <Path d="M110 177h19M110 187h19M110 197h13" stroke={C.gold} strokeWidth={3} strokeLinecap="round" />
+            <Path d="M100 162Q122 143 148 145V192Q124 191 100 208Z" fill={C.paper} stroke="#EACB99" strokeWidth={1.5} />
           </Art>
         </Layer>
+        <Art>
+          <Path d="M44 161Q70 158 100 173Q130 158 156 161V201Q129 200 100 212Q71 200 44 201Z" fill="#277878" />
+          <Path d="M47 165Q72 163 100 177Q128 163 153 165" fill="none" stroke="#72B8A7" strokeWidth={3} />
+          <Path d="M95 171L105 171V211L100 214L95 211Z" fill="#195454" />
+          <Path d="M123 174Q125 183 133 184Q125 186 123 195Q121 186 113 185Q121 183 123 174" fill="#FFDA80" />
+          <Path d="M76 164L84 166V186L80 181L76 184Z" fill="#E97857" />
+        </Art>
       </Layer>
       <Layer pose={pose} origin={[42, 138]} move={p => { 'worklet'; return { transform: [{ rotate: `${p.wingL}deg` }, { scaleY: 1 + 0.5 * p.hide }] } }}>
         <Art><Path d="M50 126C22 130 8 168 16 190c3 9 14 8 20 0 14-17 30-42 14-64z" fill={C.wing} /></Art>

@@ -32,16 +32,15 @@ export function canContinue(step: QuestionStep, answers: OnboardingAnswers) {
     case 'goals': return answers.goals.length > 0
     case 'discovery': return answers.discovery.length > 0
     case 'knowledge': return answers.knowledge !== null
-    case 'example': return answers.example.trim().length > 0
+    case 'example': return true // optional: it can be skipped
     case 'routine': return answers.dailyMinutes !== null
     case 'widget': return answers.widgetPreference !== null
     case 'summary': return true
   }
 }
-/** The rule for leaving onboarding: every step the chosen branch shows has an answer. */
+/** The rule for leaving onboarding: every step has an answer, except the example, which is optional. */
 export function isComplete(answers: OnboardingAnswers) {
   return (['goals', 'discovery', 'knowledge', 'routine', 'widget'] as const).every(step => canContinue(step, answers))
-    && (answers.knowledge === 'new' || canContinue('example', answers))
 }
 export function nextQuestion(step: QuestionStep, answers: OnboardingAnswers): QuestionStep {
   switch (step) {

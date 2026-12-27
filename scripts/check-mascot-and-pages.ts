@@ -22,12 +22,14 @@ const all = buildPages({ ...done, goals: ['scrolling'] })
 assert.equal(all.at(-1)!.kind, 'handoff')
 assert.ok(!all.some(p => p.kind === 'question' && p.step === 'example'))
 assert.ok(!all.some(p => p.kind === 'fact'))
-assert.equal(buildPages({ ...done, goals: ['learn'], knowledge: 'few' }).at(-1)!.kind, 'question')
+const skipped = buildPages({ ...done, knowledge: 'few' }) // example left empty
+assert.deepEqual(skipped[3], { kind: 'question', step: 'example' })
+assert.equal(skipped.at(-1)!.kind, 'handoff')
 console.log(`PASS: all ${ANIMATIONS.length} animations, one-shot handback, page gating, branches, handoff.`)
 
 // Reduce Motion freezes one frame: it must not catch the book mid page-turn.
 import { staticPose } from '../src/mascot/pose'
-assert.ok(staticPose('reading').page > 0.99, 'reading rests with the page flat')
+assert.ok(Math.abs(staticPose('reading').page) > 0.99, 'reading rests with the page flat, on either side')
 assert.equal(staticPose('reading').book, 1)
 
 // Springs: every animation stays finite and in reach at 60 fps and at the 50 ms frame cap.

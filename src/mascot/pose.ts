@@ -84,9 +84,6 @@ export function poseAt(requested: MascotAnimation, t: number): Pose {
       p.beak = lift * (0.18 + 0.72 * Math.abs(sin((t - 0.35) * 11))) * Math.max(0, Math.min(1, (1.55 - t) / 0.3))
       break
     }
-    case 'reading':
-      p.book = 1; p.wingL = -38; p.wingR = 38; p.lookX = 2.6 * sin(t * 1.7); p.lookY = 5; p.head = 2 + 0.8 * sin(t * 1.7)
-      p.page = Math.abs(Math.cos(Math.min(1, t % 4) * PI)); break
     case 'thinking':
       p.head = 8 + 1.4 * sin(t * 0.9); p.lean = 1.5; p.brow = -4
       p.wingR = 132 + 3 * Math.max(0, sin(t * 4.6)) * (sin(t * 0.9) > 0 ? 1 : 0)
@@ -149,10 +146,23 @@ export function poseAt(requested: MascotAnimation, t: number): Pose {
     // What he does while an onboarding page changes. His feet stay where they are.
     case 'earCup':
       p.lean = 6; p.head = 5; p.wingR = -143 + 6 * sin(t * 14); p.wingL = 6; p.lookX = 4; p.brow = -7; p.eye = 1.12; break
+    case 'reading':
     case 'pageFlip': {
-      const turn = Math.max(0, Math.min(1, (t - 0.3) / 0.42))
-      p.book = 1; p.wingL = -38; p.wingR = 38; p.lookX = t < 0.5 ? 3 : -2; p.lookY = 5; p.head = 3
-      p.page = Math.abs(Math.cos(PI * turn * turn * (3 - 2 * turn))); break
+      // Finish the first spread on arrival, then read two lines between turns.
+      const time = state === 'reading' ? (t + 3.1) % 4.4 : t + 3.1
+      const turn = Math.max(0, Math.min(1, (time - 3.52) / 0.63))
+      const angle = PI * turn * turn * (3 - 2 * turn)
+      const lift = sin(angle)
+      const scan = Math.min(1, (time % 1.76) / 1.48)
+      p.page = Math.cos(angle)
+      p.book = 1
+      p.wingL = -39
+      p.wingR = 39 + 9 * lift
+      p.lookX = time < 3.52 ? -3 + 6 * scan : 3 * p.page
+      p.lookY = 6 + (time >= 1.76 && time < 3.52 ? 1 : 0) - 3 * lift
+      p.head = 0.7 * p.lookX
+      p.glasses = 2 - lift
+      break
     }
     case 'pushGlasses':
       if (t < 0.26) { p.glasses = 15; p.lookY = 4; p.head = 5; p.wingL = 90; break }

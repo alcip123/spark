@@ -10,7 +10,7 @@ for (const knowledge of ['few', 'many', 'lots'] as const) {
   assert.equal(nextQuestion('knowledge', answers), 'example')
   assert.equal(previousQuestion('routine', answers), 'example')
 }
-assert.equal(canContinue('example', updateAnswers(answers, { example: '   ' })), false)
+assert.equal(canContinue('example', updateAnswers(answers, { example: '' })), true) // skippable
 answers = updateAnswers(answers, { example: 'A favorite fact.' })
 assert.equal(canContinue('example', answers), true)
 assert.equal(updateAnswers(answers, { knowledge: 'new' }).example, '')
@@ -27,12 +27,12 @@ assert.equal(canContinue('discovery', updateAnswers(answers, { discovery: ['TikT
 assert.equal(canContinue('discovery', updateAnswers(answers, { discovery: [] })), false)
 for (const [saved, now] of [['TikTok', ['TikTok']], [null, []], [undefined, []], [['TikTok', 'YouTube'], ['TikTok', 'YouTube']]])
   assert.deepEqual(migrateAnswers({ ...answers, discovery: saved }).discovery, now)
-// Completion (O20): every shown step answered; the example only counts on its branch.
+// Completion (O20): every step answered; the example is optional.
 assert.equal(isComplete(EMPTY_ANSWERS), false)
 assert.equal(isComplete(answers), false) // widget unanswered
 const done = updateAnswers(answers, { widgetPreference: 'later' })
 assert.equal(isComplete(done), true)
-assert.equal(isComplete(updateAnswers(done, { example: '  ' })), false)
+assert.equal(isComplete(updateAnswers(done, { example: '' })), true)
 assert.equal(isComplete(updateAnswers(done, { knowledge: 'new' })), true) // example cleared, not required
 assert.equal(isComplete(updateAnswers(done, { goals: [] })), false)
 console.log('PASS: validation, all knowledge branches, back navigation, stale-example cleanup, optional widget choice, completion rule.')
