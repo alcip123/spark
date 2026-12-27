@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { EMPTY_ANSWERS, updateAnswers, type OnboardingAnswers } from '../onboarding/questionFlow'
+import { EMPTY_ANSWERS, migrateAnswers, updateAnswers, type OnboardingAnswers } from '../onboarding/questionFlow'
 
 // Separate from spark-store. Answers never change the feed, and a user's
 // example is never sent anywhere or submitted as a fact. App.tsx stamps
@@ -22,6 +22,11 @@ export const useOnboardingDraft = create<DraftStore>()(persist((set) => ({
   complete: () => set({ completedAt: Date.now() }),
 }), {
   name: 'spark-onboarding-draft-v1',
+  version: 1,
+  migrate: saved => {
+    const draft = saved as Pick<DraftStore, 'answers' | 'completedAt'>
+    return { ...draft, answers: migrateAnswers(draft.answers) } as DraftStore
+  },
   storage: createJSONStorage(() => AsyncStorage),
   partialize: state => ({ answers: state.answers, completedAt: state.completedAt }),
   onRehydrateStorage: () => () => useOnboardingDraft.setState({ hydrated: true }),

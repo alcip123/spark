@@ -15,14 +15,14 @@ export const MINUTES = [3, 5, 10, 15] as const
 export type QuestionStep = 'goals' | 'discovery' | 'knowledge' | 'example' | 'routine' | 'widget' | 'summary'
 export type OnboardingAnswers = {
   goals: string[]
-  discovery: typeof SOURCES[number] | null
+  discovery: typeof SOURCES[number][]
   knowledge: typeof KNOWLEDGE[number]['id'] | null
   example: string
   dailyMinutes: typeof MINUTES[number] | null
   widgetPreference: 'interested' | 'later' | null
 }
 export const EMPTY_ANSWERS: OnboardingAnswers = {
-  goals: [], discovery: null, knowledge: null, example: '', dailyMinutes: null, widgetPreference: null,
+  goals: [], discovery: [], knowledge: null, example: '', dailyMinutes: null, widgetPreference: null,
 }
 export const PROGRESS: Record<QuestionStep, number> = {
   goals: 1, discovery: 2, knowledge: 3, example: 3, routine: 4, widget: 5, summary: 5,
@@ -30,7 +30,7 @@ export const PROGRESS: Record<QuestionStep, number> = {
 export function canContinue(step: QuestionStep, answers: OnboardingAnswers) {
   switch (step) {
     case 'goals': return answers.goals.length > 0
-    case 'discovery': return answers.discovery !== null
+    case 'discovery': return answers.discovery.length > 0
     case 'knowledge': return answers.knowledge !== null
     case 'example': return answers.example.trim().length > 0
     case 'routine': return answers.dailyMinutes !== null
@@ -64,6 +64,10 @@ export function previousQuestion(step: QuestionStep, answers: OnboardingAnswers)
     case 'widget': return 'routine'
     case 'summary': return 'widget'
   }
+}
+/** Drafts saved before question 2 took several answers hold one source, or null. */
+export function migrateAnswers(saved: Omit<OnboardingAnswers, 'discovery'> & { discovery: unknown }): OnboardingAnswers {
+  return { ...saved, discovery: SOURCES.filter(s => Array.isArray(saved.discovery) ? saved.discovery.includes(s) : saved.discovery === s) }
 }
 export function updateAnswers(answers: OnboardingAnswers, patch: Partial<OnboardingAnswers>): OnboardingAnswers {
   return { ...answers, ...patch, ...(patch.knowledge === 'new' ? { example: '' } : {}) }

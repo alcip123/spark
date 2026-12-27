@@ -227,7 +227,7 @@ function QuestionPage({ step, answers, update, active, hasScrolled, height, top,
   step: QuestionStep; answers: OnboardingAnswers; update: Update; active: boolean; onNext: () => void; onReact: () => void; onTapRook: () => void
 }) {
   const [typing, setTyping] = useState(false)
-  const change: Update = patch => { update(patch); if (!('example' in patch)) { lightImpact(); onReact() } }
+  const change: Update = patch => { update(patch); if (!('example' in patch)) { lightImpact(); if (step !== 'discovery') onReact() } }
   const answered = canContinue(step, answers)
   const goals = step === 'goals'
   const reduced = useReducedMotion()

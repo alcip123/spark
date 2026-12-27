@@ -78,7 +78,7 @@ export default function App() {
     // DEC-2: multiple-choice answers only. The typed example is never sent.
     track('onboarding_completed', {
       goals: answers.goals.join(','),
-      source: answers.discovery,
+      source: answers.discovery.join(','),
       familiarity: answers.knowledge,
       daily_minutes: answers.dailyMinutes,
       widget: answers.widgetPreference,

@@ -11,7 +11,7 @@ import { GOALS, KNOWLEDGE, MINUTES, PROGRESS, SOURCES, canContinue, type Onboard
 
 const COPY: Record<QuestionStep, { eyebrow: string; title: string; detail: string }> = {
   goals: { eyebrow: 'YOUR CURIOSITY', title: 'What brings you\nto Spark?', detail: 'Pick what feels like you. You can choose more than one.' },
-  discovery: { eyebrow: 'OUR FIRST HELLO', title: 'How did you hear\nabout Spark?', detail: 'We’re curious how our paths crossed.' },
+  discovery: { eyebrow: 'OUR FIRST HELLO', title: 'How did you hear\nabout Spark?', detail: 'We’re curious how our paths crossed. You can choose more than one.' },
   knowledge: { eyebrow: 'YOUR STARTING POINT', title: 'How many fun facts\ndo you know?', detail: 'No right answer. Just a little getting to know you.' },
   example: { eyebrow: 'LET’S HEAR ONE', title: 'What’s a fun fact\nyou love?', detail: 'Big, small, or wonderfully strange. Tell us one.' },
   routine: { eyebrow: 'A LITTLE EVERY DAY', title: 'Make room\nfor curiosity.', detail: 'How much time would you like to spend scrolling and learning each day?' },
@@ -19,10 +19,10 @@ const COPY: Record<QuestionStep, { eyebrow: string; title: string; detail: strin
   summary: { eyebrow: 'YOUR SPARK ROUTINE', title: 'A small habit.\nA world to discover.', detail: 'Here’s the daily learning goal you chose.' },
 }
 
-function Choice({ label, selected, onPress, multiple = false, compact, grid = false }: {
-  label: string; selected: boolean; onPress: () => void; multiple?: boolean; compact: boolean; grid?: boolean
+function Choice({ label, selected, onPress, multiple = false, still, compact, grid = false }: {
+  label: string; selected: boolean; onPress: () => void; multiple?: boolean; still?: boolean; compact: boolean; grid?: boolean
 }) {
-  return <OptionButton label={label} selected={selected} multiple={multiple} onPress={onPress} radius={compact ? 15 : 18}
+  return <OptionButton label={label} selected={selected} multiple={multiple} still={still} onPress={onPress} radius={compact ? 15 : 18}
     style={grid && styles.gridSlot} faceStyle={[styles.choice, compact && styles.choiceCompact, grid && styles.gridChoice]}>
     <Text style={[styles.choiceLabel, compact && { fontSize: onboardingType.body }, selected && styles.choiceLabelSelected]}>{label}</Text>
     <View style={[styles.check, selected && styles.checkSelected]}>
@@ -44,8 +44,9 @@ export function Answers({ step, answers, update, compact, onInputFocus }: {
           ? answers.goals.filter(id => id !== goal.id) : [...answers.goals, goal.id] })} />)}
     </View>
     case 'discovery': return <View style={styles.grid}>
-      {SOURCES.map(source => <Choice key={source} label={source} compact={compact} grid
-        selected={answers.discovery === source} onPress={() => update({ discovery: source })} />)}
+      {SOURCES.map(source => <Choice key={source} label={source} multiple still compact={compact} grid
+        selected={answers.discovery.includes(source)} onPress={() => update({ discovery: answers.discovery.includes(source)
+          ? answers.discovery.filter(s => s !== source) : [...answers.discovery, source] })} />)}
     </View>
     case 'knowledge': return <View style={styles.choices}>
       {KNOWLEDGE.map(option => <Choice key={option.id} label={option.label} compact={compact}

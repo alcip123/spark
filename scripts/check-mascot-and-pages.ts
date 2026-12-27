@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { ANIMATIONS, ONE_SHOT, poseAt, resolve } from '../src/mascot/pose'
 import { buildPages } from '../src/onboarding/scrollPages'
-import { EMPTY_ANSWERS } from '../src/onboarding/questionFlow'
+import { EMPTY_ANSWERS, type OnboardingAnswers } from '../src/onboarding/questionFlow'
 
 for (const a of ANIMATIONS) for (let t = 0; t < 8; t += 0.05)
   assert.ok(Object.values(poseAt(a, t)).every(Number.isFinite), `${a} @ ${t}`)
@@ -16,8 +16,8 @@ assert.equal(poseAt('speaking', 1).wingR, 0)
 assert.deepEqual(buildPages(EMPTY_ANSWERS), [{ kind: 'question', step: 'goals' }])
 const some = { ...EMPTY_ANSWERS, goals: ['scrolling'] }
 assert.deepEqual(buildPages(some).map(p => p.kind), ['question', 'question'])
-assert.deepEqual(buildPages({ ...some, discovery: 'TikTok', knowledge: 'new' })[3], { kind: 'question', step: 'routine' })
-const done = { ...some, discovery: 'TikTok', knowledge: 'new', dailyMinutes: 5, widgetPreference: 'later' } as const
+assert.deepEqual(buildPages({ ...some, discovery: ['TikTok'], knowledge: 'new' })[3], { kind: 'question', step: 'routine' })
+const done: OnboardingAnswers = { ...some, discovery: ['TikTok'], knowledge: 'new', dailyMinutes: 5, widgetPreference: 'later' }
 const all = buildPages({ ...done, goals: ['scrolling'] })
 assert.equal(all.at(-1)!.kind, 'handoff')
 assert.ok(!all.some(p => p.kind === 'question' && p.step === 'example'))
