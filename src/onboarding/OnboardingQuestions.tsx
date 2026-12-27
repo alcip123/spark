@@ -19,11 +19,11 @@ const COPY: Record<QuestionStep, { eyebrow: string; title: string; detail: strin
   summary: { eyebrow: 'YOUR SPARK ROUTINE', title: 'A small habit.\nA world to discover.', detail: 'Here’s the daily learning goal you chose.' },
 }
 
-function Choice({ label, selected, onPress, multiple = false, still, compact, grid = false }: {
-  label: string; selected: boolean; onPress: () => void; multiple?: boolean; still?: boolean; compact: boolean; grid?: boolean
+function Choice({ label, selected, onPress, multiple = false, still, compact }: {
+  label: string; selected: boolean; onPress: () => void; multiple?: boolean; still?: boolean; compact: boolean
 }) {
   return <OptionButton label={label} selected={selected} multiple={multiple} still={still} onPress={onPress} radius={compact ? 15 : 18}
-    style={grid && styles.gridSlot} faceStyle={[styles.choice, compact && styles.choiceCompact, grid && styles.gridChoice]}>
+    faceStyle={[styles.choice, compact && styles.choiceCompact]}>
     <Text style={[styles.choiceLabel, compact && { fontSize: onboardingType.body }, selected && styles.choiceLabelSelected]}>{label}</Text>
     <View style={[styles.check, selected && styles.checkSelected]}>
       {selected && <Svg width={15} height={15} viewBox="0 0 20 20" accessible={false}>
@@ -43,8 +43,8 @@ export function Answers({ step, answers, update, compact, onInputFocus }: {
         selected={answers.goals.includes(goal.id)} onPress={() => update({ goals: answers.goals.includes(goal.id)
           ? answers.goals.filter(id => id !== goal.id) : [...answers.goals, goal.id] })} />)}
     </View>
-    case 'discovery': return <View style={styles.grid}>
-      {SOURCES.map(source => <Choice key={source} label={source} multiple still compact={compact} grid
+    case 'discovery': return <View style={styles.choices}>
+      {SOURCES.map(source => <Choice key={source} label={source} multiple still compact={compact}
         selected={answers.discovery.includes(source)} onPress={() => update({ discovery: answers.discovery.includes(source)
           ? answers.discovery.filter(s => s !== source) : [...answers.discovery, source] })} />)}
     </View>
@@ -168,9 +168,6 @@ const styles = StyleSheet.create({
   choiceLabelSelected: { color: sharkWelcome.accent },
   check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: sharkWelcome.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkSelected: { borderColor: sharkWelcome.accent, backgroundColor: sharkWelcome.accent },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  gridSlot: { width: '48%' },
-  gridChoice: { minHeight: 82, flexDirection: 'column', alignItems: 'flex-start', gap: 8 },
   input: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.input, lineHeight: 27, color: sharkWelcome.ink, height: 178, borderWidth: 2,
     borderColor: sharkWelcome.borderStrong, borderRadius: 20, padding: 18, backgroundColor: sharkWelcome.inputFill },
   counter: { fontFamily: 'Nunito_600SemiBold', fontSize: onboardingType.note, color: sharkWelcome.muted, textAlign: 'right', marginTop: 9, fontVariant: ['tabular-nums'] },
