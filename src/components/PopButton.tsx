@@ -102,7 +102,7 @@ export function PopButton({
         style={[styles.button, { backgroundColor }, style]}
       >
         {icon && <View style={styles.iconSlot}>{icon}</View>}
-        <Animated.Text style={[styles.label, { fontSize: labelSize }, labelStyle]}>{label}</Animated.Text>
+        <Animated.Text style={[styles.label, { fontSize: labelSize, lineHeight: Math.ceil(labelSize * 1.35) }, labelStyle]}>{label}</Animated.Text>
       </AnimatedPressable>
     </View>
   )

@@ -218,7 +218,7 @@ function ScrollCue({ onNext }: { onNext: () => void }) {
   </Animated.View>
 }
 
-/** The only way on from the fun fact: gray while it's empty, purple once there is one. Rides above the keyboard. */
+/** The only way on from the fun fact: a small Skip in the corner, or Continue once there is one. Rides above the keyboard. */
 function SkipOrContinue({ written, onNext }: { written: boolean; onNext: () => void }) {
   const box = useRef<ComponentRef<typeof View>>(null)
   const lift = useSharedValue(0)
@@ -236,9 +236,14 @@ function SkipOrContinue({ written, onNext }: { written: boolean; onNext: () => v
   // The outer box never moves, so it is what gets measured.
   return <View ref={box} collapsable={false} style={styles.nextButton}>
     <Animated.View style={style}>
-      <PopButton label={written ? 'Continue' : 'Skip'} onPress={onNext} fullWidth labelSize={22}
-        backgroundColor={written ? sharkWelcome.accent : sharkWelcome.disabled} pressedBackgroundColor={sharkWelcome.disabled}
-        textColor={written ? sharkWelcome.onAccent : sharkWelcome.onDisabled} pressedTextColor={sharkWelcome.onDisabled} />
+      {written ? <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}>
+        <PopButton label="Continue" onPress={onNext} fullWidth labelSize={22}
+          backgroundColor={sharkWelcome.accent} pressedBackgroundColor={sharkWelcome.disabled}
+          textColor={sharkWelcome.onAccent} pressedTextColor={sharkWelcome.onDisabled} />
+      </Animated.View> : <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="Skip this question" hitSlop={16}
+        style={({ pressed }) => [styles.skip, pressed && { opacity: 0.5 }]}>
+        <Text style={styles.skipText}>Skip</Text>
+      </Pressable>}
     </Animated.View>
   </View>
 }
@@ -522,6 +527,8 @@ const styles = StyleSheet.create({
   optionLabel: { fontFamily: 'Nunito_700Bold', flex: 1, fontSize: onboardingType.label, lineHeight: 21, color: sharkWelcome.ink },
   scrollHint: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, height: 56, marginBottom: 18 },
   nextButton: { paddingBottom: 14 },
+  skip: { alignSelf: 'flex-end', minWidth: 64, minHeight: 48, alignItems: 'flex-end', justifyContent: 'center' },
+  skipText: { fontFamily: 'Nunito_700Bold', fontSize: onboardingType.labelLg, lineHeight: 26, color: sharkWelcome.muted },
   scrollText: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: sharkWelcome.accent },
   pickHint: { fontFamily: 'Nunito_600SemiBold', textAlign: 'center', fontSize: 15, color: '#70707E', marginBottom: 24 },
   peekSlot: { height: 78, justifyContent: 'flex-end' },
