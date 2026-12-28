@@ -43,7 +43,7 @@ const landingTime = 790
 const jumpAt = landingTime + 160
 const askAt = jumpAt + 650
 
-function Dialogue({ text, complete, started = true, pace = text === welcome ? 40 : 48 }: { text: string; complete: boolean; started?: boolean; pace?: number }) {
+function Dialogue({ text, complete, started = true, pace = text === welcome ? 40 : 48, fontSize = 22 }: { text: string; complete: boolean; started?: boolean; pace?: number; fontSize?: number }) {
   const [count, setCount] = useState(0)
   useEffect(() => {
     if (complete || !started) return
@@ -55,7 +55,7 @@ function Dialogue({ text, complete, started = true, pace = text === welcome ? 40
     }, 32)
     return () => clearInterval(timer)
   }, [text, complete, started, pace])
-  return <Text style={styles.goalTitle}>{complete ? text : text.slice(0, count)}
+  return <Text style={[styles.goalTitle, { fontSize }]}>{complete ? text : text.slice(0, count)}
     {!complete && <Text style={{ color: 'transparent' }}>{text.slice(count)}</Text>}
   </Text>
 }
@@ -163,6 +163,10 @@ function Guide({ page, at, act, phase, answers, dragging, reaction, tapKey, pull
   const goals = step === 'goals'
   const key = step ?? (page.kind === 'fact' ? `fact-${page.id}` : page.kind)
   const line = lineFor(page).replace('\n', ' ')
+  // "What's a fun fact" is 176 wide at size 22. Narrow phones shrink it a touch so "you love?" keeps the second line to itself.
+  const { width } = useWindowDimensions()
+  const room = Math.min(width, 568) - 48 - size - 18 - 20
+  const fitted = step === 'example' ? Math.min(22, Math.floor(22 * room / 180)) : 22
   // Lines he has already said, and questions already answered when they come up, are written out at once.
   const [said, setSaid] = useState<string[]>(() => (Object.keys(TITLES) as QuestionStep[]).filter(q => q !== 'summary' && canContinue(q, answers)))
   const complete = reduced || (goals ? phase === 'ready' : said.includes(key))
@@ -195,7 +199,7 @@ function Guide({ page, at, act, phase, answers, dragging, reaction, tapKey, pull
             <Path d={outline} fill="#FFFAF0" stroke="#644760" strokeWidth={2.6} strokeLinejoin="round" />
           </Svg>
         </View>
-        <Dialogue key={key} text={goals ? TITLES.goals : line} complete={complete} started={talking} pace={goals ? 48 : TYPE_MS} />
+        <Dialogue key={key} text={goals || step === 'example' ? TITLES[step] : line} fontSize={fitted} complete={complete} started={talking} pace={goals ? 48 : TYPE_MS} />
       </Animated.View>
     </View>
   </View>
