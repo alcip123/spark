@@ -8,8 +8,9 @@ export type { MascotAnimation }
 
 // Flat vector penguin on a 200x230 grid. Every movable part is its own layer.
 const W = 200, H = 230
-const C = { body: '#5B3A78', wing: '#4C2F68', belly: '#FAF1E2', gold: '#C49A45', bow: '#732B4E',
+export const ROOK = { body: '#5B3A78', wing: '#4C2F68', belly: '#FAF1E2', gold: '#C49A45', bow: '#732B4E',
   orange: '#EE9B3F', beakDark: '#C56F25', ink: '#2A1C36', blush: '#EFA9A0', book: '#3F2456', paper: '#FFF9EC' }
+const C = ROOK
 
 function Layer({ pose, move, origin, children }: {
   pose: SharedValue<Pose>; move: (p: Pose) => object; origin?: [number, number]; children: ReactNode

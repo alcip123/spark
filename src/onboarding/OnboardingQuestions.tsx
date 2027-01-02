@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from '../components/icons/ArrowLeftIcon'
 import { onboardingType, sharkWelcome, typography } from '../theme'
 import { OptionButton } from './OptionButton'
 import { SparkWordmark } from './SparkWordmark'
-import { GOALS, KNOWLEDGE, MINUTES, PROGRESS, SOURCES, canContinue, type OnboardingAnswers, type QuestionStep } from './questionFlow'
+import { GOALS, KNOWLEDGE, MINUTES, PROGRESS, PROGRESS_PARTS, SOURCES, canContinue, type OnboardingAnswers, type QuestionStep } from './questionFlow'
 
 const COPY: Record<QuestionStep, { eyebrow: string; title: string; detail: string }> = {
   goals: { eyebrow: 'YOUR CURIOSITY', title: 'What brings you\nto Spark?', detail: 'Pick what feels like you. You can choose more than one.' },
@@ -117,8 +117,8 @@ export function OnboardingQuestions({ step, answers, update, onBack, onContinue,
     </View>}
     {!inputFocused && <View style={[styles.progressArea, compact && { marginTop: 14, marginBottom: 8 }]}
       accessible accessibilityRole="progressbar" accessibilityLabel="Onboarding progress"
-      accessibilityValue={{ min: 1, max: 5, now: PROGRESS[step], text: `Step ${PROGRESS[step]} of 5` }}>
-      {[1, 2, 3, 4, 5].map(part => <View key={part} style={[styles.progressPart, part <= PROGRESS[step] && styles.progressComplete]} />)}
+      accessibilityValue={{ min: 1, max: PROGRESS_PARTS.length, now: PROGRESS[step], text: `Step ${PROGRESS[step]} of ${PROGRESS_PARTS.length}` }}>
+      {PROGRESS_PARTS.map(part => <View key={part} style={[styles.progressPart, part <= PROGRESS[step] && styles.progressComplete]} />)}
     </View>}
     <View onLayout={event => setBodyHeight(event.nativeEvent.layout.height)}
       style={[styles.body, compact && { paddingTop: 12, paddingBottom: 12 }]}>

@@ -22,6 +22,11 @@ const all = buildPages({ ...done, goals: ['scrolling'] })
 assert.equal(all.at(-1)!.kind, 'handoff')
 assert.ok(!all.some(p => p.kind === 'question' && p.step === 'example'))
 assert.ok(!all.some(p => p.kind === 'fact'))
+// After the widget: two replies for a skip, setup for a yes, and both end the same way.
+const closing = (widgetPreference: 'later' | 'interested') => buildPages({ ...done, widgetPreference }).slice(5).map(p => p.kind)
+assert.deepEqual(closing('later'), ['later', 'later', 'results', 'ready', 'handoff'])
+assert.deepEqual(closing('interested'), ['setup', 'results', 'ready', 'handoff'])
+assert.deepEqual(buildPages({ ...done, dailyMinutes: 15 }).find(p => p.kind === 'results'), { kind: 'results', minutes: 15 })
 const skipped = buildPages({ ...done, knowledge: 'few' }) // example left empty
 assert.deepEqual(skipped[3], { kind: 'question', step: 'example' })
 assert.equal(skipped.at(-1)!.kind, 'handoff')

@@ -8,12 +8,13 @@ import { SharkTreeWelcome } from './SharkTreeWelcome'
 import { ScrollOnboarding } from './ScrollOnboarding'
 import { useOnboardingDraft } from '../store/onboardingDraftStore'
 import { isComplete, type QuestionStep } from './questionFlow'
+import type { RookSpot } from '../store/uiStore'
 
 // New question flow, with its own local draft. The archived flow, feed store,
 // analytics and onboarding-complete flag remain disconnected. This flow only
 // reports that the person finished; App.tsx decides what completing means.
 export function FirstLaunchFlow({ onComplete, onStepViewed }: {
-  onComplete: () => void; onStepViewed?: (step: QuestionStep | 'welcome') => void
+  onComplete: (rook: RookSpot) => void; onStepViewed?: (step: QuestionStep | 'welcome') => void
 }) {
   const insets = useSafeAreaInsets()
   const reducedMotion = useReducedMotion()
@@ -48,7 +49,7 @@ export function FirstLaunchFlow({ onComplete, onStepViewed }: {
         {page === 'welcome'
           ? <SharkTreeWelcome onContinue={() => navigate('goals')} />
           : <ScrollOnboarding answers={answers} update={update} onExit={() => navigate('welcome', true)}
-              onStepViewed={onStepViewed} onComplete={() => { if (isComplete(answers)) onComplete() }} />}
+              onStepViewed={onStepViewed} onComplete={rook => { if (isComplete(answers)) onComplete(rook) }} />}
       </Animated.View>
     </View>}
   </View>

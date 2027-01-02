@@ -8,9 +8,9 @@ import {
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { BackHandler, Modal, View } from 'react-native'
-import Animated, { FadeInUp, ReduceMotion } from 'react-native-reanimated'
+import Animated, { FadeInDown, FadeInUp, ReduceMotion } from 'react-native-reanimated'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { initAnalytics, track } from './src/lib/analytics'
 import { useOnboardingDraft } from './src/store/onboardingDraftStore'
@@ -19,10 +19,11 @@ import { BottomDock } from './src/components/BottomDock'
 import { DiveDeeperScreen } from './src/screens/DiveDeeperScreen'
 import { FeedScreen } from './src/screens/FeedScreen'
 import { FirstLaunchFlow } from './src/onboarding/FirstLaunchFlow'
+import { RookArrival } from './src/onboarding/RookArrival'
 import { ProfileScreen } from './src/screens/ProfileScreen'
 import { SettingsScreen } from './src/screens/SettingsScreen'
 import { useFeedStore } from './src/store/feedStore'
-import { useUiStore } from './src/store/uiStore'
+import { useUiStore, type RookSpot } from './src/store/uiStore'
 import { useTheme } from './src/theme'
 import type { Fact } from './src/types'
 
@@ -49,6 +50,8 @@ export default function App() {
   const activeTab = useUiStore((s) => s.activeTab)
   const setActiveTab = useUiStore((s) => s.setActiveTab)
   const openDiveDeeper = useUiStore((s) => s.openDiveDeeper)
+  const rookArriving = useUiStore((s) => s.rookArriving)
+  const sparkButton = useRef<ComponentRef<typeof View>>(null)
   const [settingsVisible, setSettingsVisible] = useState(false)
   const [diveDeeperVisible, setDiveDeeperVisible] = useState(false)
   const [splashDone, setSplashDone] = useState(false)
@@ -68,11 +71,14 @@ export default function App() {
     setDiveDeeperVisible(true)
   }
 
-  // O20: the review screen's "Start exploring". A preview only closes itself
+  // O20: the first swipe at the end of onboarding. A preview only closes itself
   // and writes nothing; a real first run commits and hands over to the feed.
-  function finishOnboarding() {
-    if (previewRequested) return setPreviewRequested(false)
+  function finishOnboarding(rook: RookSpot) {
     if (ONBOARDING_PREVIEW) return
+    // Before the switch to the feed, so its first frame already has him.
+    setActiveTab('home')
+    useUiStore.getState().setRookArriving(rook)
+    if (previewRequested) return setPreviewRequested(false)
     const { answers, complete } = useOnboardingDraft.getState()
     complete()
     // DEC-2: multiple-choice answers only. The typed example is never sent.
@@ -132,16 +138,21 @@ export default function App() {
               <>
                 {/* Home stays mounted (hidden, not unmounted) so FlatList scroll
                     position and feed state survive tab switches. */}
-                <View style={{ flex: 1, display: activeTab === 'home' ? 'flex' : 'none' }}>
+                <Animated.View entering={rookArriving ? FadeInDown.duration(380).reduceMotion(ReduceMotion.System) : undefined}
+                  style={{ flex: 1, display: activeTab === 'home' ? 'flex' : 'none' }}>
                   <FeedScreen onOpenSettings={() => setSettingsVisible(true)}
-                    showIntro={justOnboarded} onDismissIntro={() => setJustOnboarded(false)} />
-                </View>
+                    showIntro={justOnboarded && !rookArriving} onDismissIntro={() => setJustOnboarded(false)} />
+                </Animated.View>
                 {activeTab === 'profile' && <ProfileScreen onDiveDeeper={showDiveDeeper} />}
                 <BottomDock
                   activeTab={activeTab}
                   onSelectTab={setActiveTab}
                   onDiveDeeper={() => showDiveDeeper()}
+                  rookArriving={!!rookArriving}
+                  sparkButtonRef={sparkButton}
                 />
+                {rookArriving && <RookArrival from={rookArriving} target={sparkButton}
+                  onLanded={() => useUiStore.getState().setRookArriving(null)} />}
               </>
             ) : (
               <FirstLaunchFlow onComplete={finishOnboarding}

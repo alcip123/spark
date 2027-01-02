@@ -12,6 +12,13 @@ export const KNOWLEDGE = [
   { id: 'lots', label: 'Too many to count' },
 ] as const
 export const MINUTES = [3, 5, 10, 15] as const
+/**
+ * What the testimonial page promises. A fact averages 14.5 words: under 4 seconds at 238 words a minute, the average
+ * adult silent reading speed for non-fiction (Brysbaert 2019). The rest of the 10 seconds is for taking it in and swiping.
+ * One week, because a month would promise more facts than the catalog holds. The check script guards both.
+ */
+export const SECONDS_PER_FACT = 10
+export const factsInFirstWeek = (minutes: number) => minutes * 60 / SECONDS_PER_FACT * 7
 export type QuestionStep = 'goals' | 'discovery' | 'knowledge' | 'example' | 'routine' | 'widget' | 'summary'
 export type OnboardingAnswers = {
   goals: string[]
@@ -24,8 +31,10 @@ export type OnboardingAnswers = {
 export const EMPTY_ANSWERS: OnboardingAnswers = {
   goals: [], discovery: [], knowledge: null, example: '', dailyMinutes: null, widgetPreference: null,
 }
+/** Full at the widget page, where the bar then fades out. The optional example only half fills its part. */
+export const PROGRESS_PARTS = [1, 2, 3, 4, 5] as const
 export const PROGRESS: Record<QuestionStep, number> = {
-  goals: 1, discovery: 2, knowledge: 3, example: 3, routine: 4, widget: 5, summary: 5,
+  goals: 1, discovery: 2, knowledge: 3, example: 3.5, routine: 4, widget: 5, summary: 5,
 }
 export function canContinue(step: QuestionStep, answers: OnboardingAnswers) {
   switch (step) {

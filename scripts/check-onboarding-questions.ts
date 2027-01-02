@@ -35,4 +35,12 @@ assert.equal(isComplete(done), true)
 assert.equal(isComplete(updateAnswers(done, { example: '' })), true)
 assert.equal(isComplete(updateAnswers(done, { knowledge: 'new' })), true) // example cleared, not required
 assert.equal(isComplete(updateAnswers(done, { goals: [] })), false)
+// The testimonial page's promise: never more facts than the app holds, and time enough to read each one.
+import facts from '../src/data/facts.json'
+import { MINUTES, SECONDS_PER_FACT, factsInFirstWeek } from '../src/onboarding/questionFlow'
+assert.deepEqual(MINUTES.map(factsInFirstWeek), [126, 210, 420, 630])
+assert.ok(factsInFirstWeek(Math.max(...MINUTES)) <= facts.length, 'promises more facts than the catalog holds')
+const words = facts.reduce((sum, f) => sum + f.text.trim().split(/\s+/).length, 0) / facts.length
+assert.ok(words / 238 * 60 * 2 < SECONDS_PER_FACT, 'facts got longer: 10 seconds no longer leaves time to take one in')
+console.log('PASS: testimonial numbers fit the catalog and reading speed.')
 console.log('PASS: validation, all knowledge branches, back navigation, stale-example cleanup, optional widget choice, completion rule.')

@@ -1,6 +1,7 @@
-import { useId, type ReactElement } from 'react'
+import { useId, useRef, type ComponentRef, type ReactElement, type RefObject } from 'react'
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg'
 import { StyleSheet, View } from 'react-native'
+import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DOCK_PILL_BOTTOM_MARGIN, DOCK_PILL_HEIGHT } from '../constants/layout'
 import type { Tab } from '../store/uiStore'
@@ -10,6 +11,7 @@ import { PressableScale } from './PressableScale'
 import { DiscoverIcon } from './icons/DiscoverIcon'
 import { ProfileIcon } from './icons/ProfileIcon'
 import { SparkMark } from './icons/SparkMark'
+import { RookMark } from '../mascot/RookMark'
 
 const TABS: { tab: Tab; label: string; size?: number; Icon: (props: { size?: number; color: string }) => ReactElement }[] = [
   // Discover renders larger than its siblings (30pt vs 24pt) to anchor it as
@@ -27,9 +29,15 @@ interface BottomDockProps {
   activeTab: Tab
   onSelectTab: (tab: Tab) => void
   onDiveDeeper: () => void
+  /** Rook is the Spark button's symbol, except while he is still jumping into it. */
+  rookArriving?: boolean
+  sparkButtonRef?: RefObject<ComponentRef<typeof View> | null>
 }
 
-export function BottomDock({ activeTab, onSelectTab, onDiveDeeper }: BottomDockProps) {
+export function BottomDock({ activeTab, onSelectTab, onDiveDeeper, rookArriving = false, sparkButtonRef }: BottomDockProps) {
+  // He pops in only when he has just jumped; on any other launch he is simply there.
+  const jumpedIn = useRef(false)
+  if (rookArriving) jumpedIn.current = true
   const insets = useSafeAreaInsets()
   const gradientId = 'dive-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
@@ -61,7 +69,7 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper }: BottomDockP
                   "muted" tier (see its definition in theme.ts) — that alone
                   is the dimming treatment. Active/Dive Deeper stay full
                   opacity and their own colors, unchanged. */}
-              {isDive && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+              {isDive && <View ref={sparkButtonRef} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill}>
                 <Svg width={58} height={58} viewBox="0 0 58 58">
                   <Defs>
                     <LinearGradient id={gradientId} x1="10%" y1="90%" x2="90%" y2="10%">
@@ -73,10 +81,13 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper }: BottomDockP
                   <Circle cx={29} cy={29} r={29} fill={`url(#${gradientId})`} />
                 </Svg>
               </View>}
-              <View pointerEvents="none"><Icon
+              {isDive && !rookArriving ? <Animated.View pointerEvents="none"
+                entering={jumpedIn.current ? ZoomIn.springify().damping(9).stiffness(260).reduceMotion(ReduceMotion.System) : undefined}>
+                <RookMark size={46} />
+              </Animated.View> : <View pointerEvents="none"><Icon
                 size={size ?? 24}
                 color={isDive ? '#FFFFFF' : isActive ? colors.accentPrimary : colors.textMuted}
-              /></View>
+              /></View>}
             </PressableScale>
           )
         })}
