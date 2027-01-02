@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import Svg, { ClipPath, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
+import { sparkGradient } from '../../theme'
 
 interface HeartIconProps {
   size?: number
@@ -19,9 +20,9 @@ export function HeartIcon({ size = 24, color, filled = false }: HeartIconProps) 
       <Defs>
         <ClipPath id={`${gradientId}-outline`}><Path d={HEART_PATH} /></ClipPath>
         <LinearGradient id={gradientId} x1="10%" y1="90%" x2="90%" y2="10%">
-          <Stop offset="0" stopColor="#7500F5" />
-          <Stop offset="0.5" stopColor="#9D25FF" />
-          <Stop offset="1" stopColor="#D05AF5" />
+          <Stop offset="0" stopColor={sparkGradient[0]} />
+          <Stop offset="0.5" stopColor={sparkGradient[1]} />
+          <Stop offset="1" stopColor={sparkGradient[2]} />
         </LinearGradient>
       </Defs>
       <Path

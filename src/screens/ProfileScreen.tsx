@@ -12,10 +12,13 @@ import { DOCK_HEIGHT } from '../constants/layout'
 import { categories } from '../data/categories'
 import { useBookmarkStore } from '../store/bookmarkStore'
 import type { SavedFact } from '../store/bookmarkState'
-import { colors, layout, radii, spacing, typography } from '../theme'
+import { layout, radii, spacing, useTheme, type Theme } from '../theme'
 import type { Fact } from '../types'
 
 export function ProfileScreen({ onDiveDeeper }: { onDiveDeeper: (fact: Fact) => void }) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const insets = useSafeAreaInsets()
   const savedFacts = useBookmarkStore(s => s.savedFacts)
   const collections = useBookmarkStore(s => s.collections)
@@ -111,14 +114,14 @@ export function ProfileScreen({ onDiveDeeper }: { onDiveDeeper: (fact: Fact) => 
   </View>
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, typography }: Theme) => StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: layout.maxReadingWidth, alignSelf: 'center', paddingHorizontal: spacing.lg },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   eyebrow: { ...typography.caption, fontSize: 11, letterSpacing: 1.5, marginBottom: spacing.sm },
   headingIcon: { width: 52, height: 52, borderRadius: radii.card, backgroundColor: colors.illustrationFill2, alignItems: 'center', justifyContent: 'center' },
   introRow: { flexDirection: 'row', alignItems: 'center', marginVertical: spacing.sm },
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bgAlt, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bgAlt, borderRadius: radii.control, borderWidth: 1, borderColor: colors.border },
   search: { ...typography.body, flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   filters: { flexGrow: 0, marginTop: spacing.md },
   filterContent: { gap: spacing.sm, paddingVertical: spacing.xs },

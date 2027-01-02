@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import { StyleSheet, Text } from 'react-native'
-import { colors, radii, shadows, spacing, typography } from '../theme'
+import { radii, spacing, useTheme, type Theme } from '../theme'
 import { PressableScale } from './PressableScale'
 
 interface PrimaryButtonProps {
@@ -15,6 +16,9 @@ interface PrimaryButtonProps {
 // paddingVertical: 18 where the others wrote spacing.md + 2 for the same
 // value) — a single component is the fix, not just realigning the number.
 export function PrimaryButton({ label, onPress, disabled, accessibilityLabel }: PrimaryButtonProps) {
+  const theme = useTheme()
+  const { shadows, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   return (
     <PressableScale
       onPress={onPress}
@@ -28,7 +32,7 @@ export function PrimaryButton({ label, onPress, disabled, accessibilityLabel }: 
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   button: {
     backgroundColor: colors.accentPrimary,
     borderRadius: radii.pill,

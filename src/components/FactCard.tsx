@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type ComponentRef } from 'react'
+import { memo, useMemo, useRef, useState, type ComponentRef } from 'react'
 import * as Haptics from 'expo-haptics'
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,7 +18,7 @@ import Animated, {
 import { track } from '../lib/analytics'
 import { shareFact } from '../lib/shareFact'
 import { useFeedStore } from '../store/feedStore'
-import { colors, layout, spacing, typography } from '../theme'
+import { layout, spacing, useTheme, type Theme, radii } from '../theme'
 import type { Fact, TextSize } from '../types'
 import { HeartIcon } from './icons/HeartIcon'
 import { ShareIcon } from './icons/ShareIcon'
@@ -75,6 +75,9 @@ interface FactCardProps {
 // Memoized: a like or store update must not re-render every mounted feed card,
 // only the one whose subscribed state changed.
 export const FactCard = memo(function FactCard({ fact, textSize, index, scrollY, onSave, pageHeight: height }: FactCardProps) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const liked = useFeedStore((s) => s.likedFactIds.includes(fact.id))
@@ -280,7 +283,7 @@ export const FactCard = memo(function FactCard({ fact, textSize, index, scrollY,
   )
 })
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   card: {
     flexShrink: 0,
     width: '100%',
@@ -314,7 +317,7 @@ const styles = StyleSheet.create({
   actionButton: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

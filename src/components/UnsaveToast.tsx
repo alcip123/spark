@@ -3,14 +3,13 @@ import { AccessibilityInfo, StyleSheet, Text, View, useWindowDimensions } from '
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
-import { colorScheme } from '../theme'
-import { saveNoticeStyles } from './saveNoticeStyles'
+import { useTheme } from '../theme'
+import { useSaveNoticeStyles } from './saveNoticeStyles'
 
 // A single continuous, UV-printed 3D sheet. See assets/unsave-paper.md for the
 // reproducible cloth simulation and render. No live physics / React frame loop.
-const PAPER = colorScheme === 'dark'
-  ? require('../../assets/unsave-paper-atlas-dark.png')
-  : require('../../assets/unsave-paper-atlas.png')
+const PAPER_DARK = require('../../assets/unsave-paper-atlas-dark.png')
+const PAPER_LIGHT = require('../../assets/unsave-paper-atlas.png')
 const FRAME_WIDTH = 256
 const FRAME_HEIGHT = 96
 const COLUMNS = 8
@@ -28,6 +27,8 @@ const HANDOFF_DURATION = 70
 
 // Isolated beta: unsaving is immediate in the store, independent of this effect.
 export function UnsaveToast() {
+  const PAPER = useTheme().scheme === 'dark' ? PAPER_DARK : PAPER_LIGHT
+  const saveNoticeStyles = useSaveNoticeStyles()
   const { height, width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()

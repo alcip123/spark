@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { onboarding, typography } from '../theme'
+import { onboarding, onboardingType, typography } from '../theme'
 import { lightImpact } from './haptics'
 interface Props {
   label: string; onPress: () => void; width: number; height?: number
@@ -27,7 +27,7 @@ export function CtaButton({ label, onPress, width, height = 58, arrow = false, a
 }
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 28, boxShadow: '0px 4px 14px rgba(40, 22, 54, 0.14)' },
-  label: { ...typography.h2, fontSize: 17, lineHeight: 23, textAlign: 'center', flexShrink: 1 },
-  arrow: { ...typography.body, fontSize: 20, opacity: 0.7 },
+  label: { ...typography.h2, fontSize: onboardingType.labelLg, lineHeight: 23, textAlign: 'center', flexShrink: 1 },
+  arrow: { ...typography.body, fontSize: onboardingType.lead, opacity: 0.7 },
   icon: { width: 22, alignItems: 'center', marginRight: 4 },
 })

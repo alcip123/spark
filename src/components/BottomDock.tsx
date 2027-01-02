@@ -1,11 +1,11 @@
-import { useId, useRef, type ComponentRef, type ReactElement, type RefObject } from 'react'
+import { useId, useRef, type ComponentRef, type ReactElement, type RefObject, useMemo } from 'react'
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg'
 import { StyleSheet, View } from 'react-native'
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DOCK_PILL_BOTTOM_MARGIN, DOCK_PILL_HEIGHT } from '../constants/layout'
 import type { Tab } from '../store/uiStore'
-import { colors, radii, shadows, spacing } from '../theme'
+import { radii, spacing, useTheme, type Theme, sparkGradient } from '../theme'
 import { GlassSurface } from './GlassSurface'
 import { PressableScale } from './PressableScale'
 import { DiscoverIcon } from './icons/DiscoverIcon'
@@ -38,6 +38,9 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper, rookArriving 
   // He pops in only when he has just jumped; on any other launch he is simply there.
   const jumpedIn = useRef(false)
   if (rookArriving) jumpedIn.current = true
+  const theme = useTheme()
+  const { colors, shadows } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const insets = useSafeAreaInsets()
   const gradientId = 'dive-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
@@ -73,9 +76,9 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper, rookArriving 
                 <Svg width={58} height={58} viewBox="0 0 58 58">
                   <Defs>
                     <LinearGradient id={gradientId} x1="10%" y1="90%" x2="90%" y2="10%">
-                      <Stop offset="0" stopColor="#7500F5" />
-                      <Stop offset="0.5" stopColor="#9D25FF" />
-                      <Stop offset="1" stopColor="#D05AF5" />
+                      <Stop offset="0" stopColor={sparkGradient[0]} />
+                      <Stop offset="0.5" stopColor={sparkGradient[1]} />
+                      <Stop offset="1" stopColor={sparkGradient[2]} />
                     </LinearGradient>
                   </Defs>
                   <Circle cx={29} cy={29} r={29} fill={`url(#${gradientId})`} />
@@ -96,7 +99,7 @@ export function BottomDock({ activeTab, onSelectTab, onDiveDeeper, rookArriving 
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   // Full-width, non-interactive positioning shell — centers the intrinsic-
   // width pill without stretching it. Plain Views don't intercept touches in
   // RN, so the empty space flanking the pill stays tappable to whatever is

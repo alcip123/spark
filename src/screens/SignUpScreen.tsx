@@ -1,13 +1,17 @@
+import { useMemo } from 'react'
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppleLogo } from '../components/icons/AppleLogo'
 import { FacebookLogo } from '../components/icons/FacebookLogo'
 import { MailIcon } from '../components/icons/MailIcon'
 import { CtaButton } from '../onboarding/CtaButton'
-import { colors, onboarding, typography } from '../theme'
+import { onboarding, useTheme, type Theme } from '../theme'
 // Authentication remains the existing prototype completion action. This change
 // only composes the controls in the room; it does not pretend to implement SSO.
 export function SignUpScreen({ onContinue, overScene = false, topInset = 0 }: { onContinue: () => void; overScene?: boolean; topInset?: number }) {
+  const theme = useTheme()
+  const { colors } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const buttonWidth = Math.min(width-48,420)
@@ -20,7 +24,7 @@ export function SignUpScreen({ onContinue, overScene = false, topInset = 0 }: { 
     </View>
   </ScrollView>
 }
-const styles = StyleSheet.create({
+const makeStyles = ({ typography }: Theme) => StyleSheet.create({
   heading: { ...typography.h1, fontSize: 26, lineHeight: 32, textAlign: 'center', maxWidth: 400, paddingHorizontal: 24, marginBottom: 24 },
   buttons: { gap: 12, alignItems: 'center' },
 })

@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { saveNoticeStyles } from './saveNoticeStyles'
+import { sparkGradient } from '../theme'
+import { useSaveNoticeStyles } from './saveNoticeStyles'
 
 export function SaveToast({ folder, onChangeFolder }: { folder: string; onChangeFolder: () => void }) {
+  const saveNoticeStyles = useSaveNoticeStyles()
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
   const progress = useSharedValue(0)
@@ -34,5 +36,5 @@ export function SaveToast({ folder, onChangeFolder }: { folder: string; onChange
 
 const styles = StyleSheet.create({
   folderButton: { minHeight: 44, flexShrink: 1, justifyContent: 'center', paddingHorizontal: 6 },
-  folder: { color: '#9D25FF', fontFamily: 'Inter_600SemiBold' },
+  folder: { color: sparkGradient[1], fontFamily: 'Inter_600SemiBold' },
 })

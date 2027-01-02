@@ -36,6 +36,7 @@ export function PressableScale({ style, onPressIn, onPressOut, pressedScale = PR
   return (
     <AnimatedPressable
       {...rest}
+      accessibilityRole={rest.accessibilityRole ?? (rest.onPress ? 'button' : undefined)}
       style={[style, animatedStyle]}
       onPressIn={(e) => {
         scale.value = withSpring(pressedScale, PRESS_IN)

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HeartIcon } from '../components/icons/HeartIcon'
@@ -7,7 +8,7 @@ import allFacts from '../data/facts.json'
 import { MINUTES } from '../onboarding/questionFlow'
 import { useFeedStore } from '../store/feedStore'
 import { useOnboardingDraft } from '../store/onboardingDraftStore'
-import { colors, layout, radii, spacing, typography } from '../theme'
+import { layout, radii, spacing, useTheme, type Theme } from '../theme'
 import type { Fact, TextSize } from '../types'
 
 const TEXT_SIZES: TextSize[] = ['small', 'medium', 'large']
@@ -23,6 +24,9 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({ onClose, onPreviewOnboarding }: SettingsScreenProps) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const insets = useSafeAreaInsets()
   const preferredCategories = useFeedStore((s) => s.preferredCategories)
   const setPreferredCategories = useFeedStore((s) => s.setPreferredCategories)
@@ -181,7 +185,7 @@ export function SettingsScreen({ onClose, onPreviewOnboarding }: SettingsScreenP
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   page: {
     flex: 1,
     backgroundColor: colors.bg,

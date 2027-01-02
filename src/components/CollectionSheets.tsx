@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, useMemo } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -6,20 +6,27 @@ import { useBookmarkStore } from '../store/bookmarkStore'
 import { POINTS_SAVE, type FactCollection } from '../store/bookmarkState'
 import { useFeedStore } from '../store/feedStore'
 import { track } from '../lib/analytics'
-import { colors, layout, radii, spacing, typography } from '../theme'
+import { layout, radii, spacing, useTheme, type Theme } from '../theme'
 import type { Fact } from '../types'
 import Svg, { Path } from 'react-native-svg'
 import { PressableScale } from './PressableScale'
 
 type CollectionSymbol = 'close' | 'back' | 'plus' | 'shuffle' | 'folder'
 function CollectionIcon({ symbol }: { symbol: CollectionSymbol }) {
+  const theme = useTheme()
+  const { colors } = theme
   const paths = { close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', shuffle: 'M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 6-6s4-6 6-6h3m-4-4 4 4-4 4', folder: 'M3 7V5h7l2 3h9v12H3V7Z' }
   return <Svg width={24} height={24} viewBox="0 0 24 24" fill="none"><Path d={paths[symbol]} stroke={colors.accentText} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" /></Svg>
 }
 function IconAction({ symbol, label, onPress }: { symbol: CollectionSymbol; label: string; onPress: () => void }) {
+  const theme = useTheme()
+  const styles = useMemo(() => makeStyles(theme), [theme])
   return <PressableScale pressedScale={0.96} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.iconAction}><CollectionIcon symbol={symbol} /></PressableScale>
 }
 function LibrarySheet({ title, onClose, onBack, onAdd, children }: { title: string; onClose: () => void; onBack?: () => void; onAdd?: () => void; children: ReactNode }) {
+  const theme = useTheme()
+  const { typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
   return <Modal visible animationType={reduced ? 'none' : 'slide'} presentationStyle="pageSheet" allowSwipeDismissal onRequestClose={onClose}>
@@ -38,12 +45,18 @@ function LibrarySheet({ title, onClose, onBack, onAdd, children }: { title: stri
 }
 
 export function TextAction({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   return <PressableScale pressedScale={0.96} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} style={[styles.textAction, disabled && { opacity: 0.45 }]}>
     <Text style={[typography.caption, { color: colors.accentText }]}>{label}</Text>
   </PressableScale>
 }
 
 function NameForm({ initialName = '', submitLabel, onSubmit }: { initialName?: string; submitLabel: string; onSubmit: (name: string) => boolean }) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const [name, setName] = useState(initialName)
   const [error, setError] = useState('')
   const submit = () => {
@@ -61,6 +74,9 @@ function NameForm({ initialName = '', submitLabel, onSubmit }: { initialName?: s
 
 const NAME_SUGGESTIONS = ['Brain Candy', 'Rabbit Hole', 'Wait, Really?', 'Pocket Wonders', 'Dinner Party Gold', 'Tiny Mind Blowers', 'Curiosity Cabinet', 'Oddly Fascinating']
 function NewCollectionForm({ onSubmit }: { onSubmit: (name: string) => boolean }) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const [name, setName] = useState('')
   const [suggestion, setSuggestion] = useState(() => Math.floor(Math.random() * NAME_SUGGESTIONS.length))
   const [error, setError] = useState('')
@@ -86,6 +102,9 @@ function NewCollectionForm({ onSubmit }: { onSubmit: (name: string) => boolean }
 }
 
 export function SaveFactSheet({ fact, onClose, onSelect, sourceId }: { fact: Fact; onClose: () => void; onSelect?: (collection: FactCollection) => void; sourceId?: string }) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const collections = useBookmarkStore(s => s.collections)
   const setMembership = useBookmarkStore(s => s.setMembership)
   const createCollection = useBookmarkStore(s => s.createCollection)
@@ -128,6 +147,9 @@ export function SaveFactSheet({ fact, onClose, onSelect, sourceId }: { fact: Fac
 export function CollectionEditorSheet({ collection, onClose, onCreated, onDeleted }: {
   collection?: FactCollection; onClose: () => void; onCreated: (id: string) => void; onDeleted: () => void
 }) {
+  const theme = useTheme()
+  const { typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const createCollection = useBookmarkStore(s => s.createCollection)
   const renameCollection = useBookmarkStore(s => s.renameCollection)
   const deleteCollection = useBookmarkStore(s => s.deleteCollection)
@@ -160,17 +182,17 @@ export function CollectionEditorSheet({ collection, onClose, onCreated, onDelete
   </LibrarySheet>
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, typography }: Theme) => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: colors.bgAlt },
   sheet: { flex: 1, width: '100%', maxWidth: layout.maxReadingWidth, alignSelf: 'center', backgroundColor: colors.bgAlt },
   handle: { width: 36, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, marginBottom: spacing.lg },
   title: { flex: 1, fontSize: 22, lineHeight: 28, textAlign: 'center' },
   iconAction: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  folder: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  folder: { width: 52, height: 52, borderRadius: radii.control, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   creation: { flex: 1, paddingHorizontal: spacing.lg },
   creationContent: { gap: spacing.lg, paddingBottom: spacing.lg },
-  nameBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: 16, padding: spacing.sm },
+  nameBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: radii.control, padding: spacing.sm },
   nameInput: { ...typography.body, flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: spacing.sm },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.md },
   textAction: { minHeight: 44, paddingHorizontal: spacing.sm, justifyContent: 'center', alignItems: 'center' },
@@ -179,6 +201,6 @@ const styles = StyleSheet.create({
   checkbox: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, borderColor: colors.borderAccent, alignItems: 'center', justifyContent: 'center' },
   checked: { backgroundColor: colors.accentSurface, borderColor: colors.accentSurface },
   form: { gap: spacing.sm },
-  input: { ...typography.body, minHeight: 48, borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.bg },
+  input: { ...typography.body, minHeight: 48, borderWidth: 1, borderColor: colors.border, borderRadius: radii.control, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.bg },
   primary: { minHeight: 48, padding: spacing.sm, borderRadius: radii.pill, backgroundColor: colors.accentSurface, alignItems: 'center', justifyContent: 'center' },
 })

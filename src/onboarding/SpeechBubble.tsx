@@ -9,6 +9,6 @@ export function SpeechBubble({ text, maxWidth }: { text: string; maxWidth: numbe
 }
 const styles = StyleSheet.create({
   wrap: { backgroundColor: onboarding.bubble, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 24 },
-  text: { ...typography.bodyLg, color: onboarding.bubbleText, textAlign: 'center' },
+  text: { ...typography.bodyLg, color: '#000', textAlign: 'center' },
   tail: { position: 'absolute', top: -6, left: '44%', width: 16, height: 16, borderRadius: 3, backgroundColor: onboarding.bubble, transform: [{ rotate: '45deg' }] },
 })

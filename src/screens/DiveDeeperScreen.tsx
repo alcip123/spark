@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur'
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
+import { useEffect, useRef, useState, type ComponentRef, useMemo } from 'react'
 import {
   Platform,
   ScrollView,
@@ -38,7 +38,7 @@ import { TypingWaveform } from './diveDeeper/TypingWaveform'
 import { EMPTY_SUGGESTIONS, EMPTY_THREAD, useChatStore } from '../store/chatStore'
 import { API_BASE_URL } from '../lib/api'
 import { useUiStore } from '../store/uiStore'
-import { colors, layout, radii, spacing, typography } from '../theme'
+import { layout, radii, spacing, useTheme, type Theme } from '../theme'
 
 // Stagger between suggestion chips fading in, so a batch that arrived at
 // once still reads as "being generated" one after another.
@@ -63,6 +63,8 @@ function GlassPanel({
   style?: StyleProp<ViewStyle>
   children: React.ReactNode
 }) {
+  const theme = useTheme()
+  const styles = useMemo(() => makeStyles(theme), [theme])
   return (
     <View style={[styles.glassPanel, style]}>
       <BlurView intensity={65} tint="dark" style={StyleSheet.absoluteFill} blurMethod="dimezisBlurView" />
@@ -77,6 +79,9 @@ interface DiveDeeperScreenProps {
 }
 
 export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const insets = useSafeAreaInsets()
   const fact = useUiStore((s) => s.diveDeeperFact)
   const thread = useChatStore((s) => (fact ? s.threads[fact.id] : undefined)) ?? EMPTY_THREAD
@@ -375,7 +380,7 @@ export function DiveDeeperScreen({ onClose }: DiveDeeperScreenProps) {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   page: {
     flex: 1,
     backgroundColor: diveDeeperColors.surface,
@@ -501,7 +506,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: diveDeeperColors.accent,

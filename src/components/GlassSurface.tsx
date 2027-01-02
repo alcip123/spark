@@ -1,9 +1,9 @@
 import { BlurView } from 'expo-blur'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
-import { glass } from '../theme'
+import { glass as glassTokens, useTheme } from '../theme'
 
 interface GlassSurfaceProps {
-  variant: keyof typeof glass
+  variant: keyof typeof glassTokens
   radius: number
   style?: StyleProp<ViewStyle>
 }
@@ -13,7 +13,7 @@ interface GlassSurfaceProps {
 // after it so the content stays visually on top. pointerEvents="none" so
 // this layer never intercepts the touch meant for its parent.
 export function GlassSurface({ variant, radius, style }: GlassSurfaceProps) {
-  const config = glass[variant]
+  const config = useTheme().glass[variant]
   return (
     <View
       pointerEvents="none"

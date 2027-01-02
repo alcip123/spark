@@ -9,7 +9,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated'
-import { colors } from '../theme'
+import { useTheme } from '../theme'
 
 // Miniature version of the launch burst, fired from behind the like button:
 // short rounded bars radiate outward and fade. Fires once each time `trigger`
@@ -18,7 +18,6 @@ import { colors } from '../theme'
 // Theme colors, not hardcoded hex — this previously duplicated light-mode
 // lavender literals directly, so the burst ignored dark mode entirely even
 // though every other accent-colored surface in the app adapts to it.
-const LAVENDERS = [colors.accentPrimary, colors.accentPrimaryPressed, colors.borderAccent]
 
 const STROKE_COUNT = 8
 const BURST_MS = 450
@@ -31,6 +30,8 @@ const LENGTHS = [11, 9, 12, 8, 10, 12, 9, 11]
 const TRAVELS = [34, 28, 38, 26, 32, 40, 27, 36]
 
 function Stroke({ index, trigger }: { index: number; trigger: number }) {
+  const { colors } = useTheme()
+  const LAVENDERS = [colors.accentPrimary, colors.accentPrimaryPressed, colors.borderAccent]
   const t = useSharedValue(0)
 
   useEffect(() => {

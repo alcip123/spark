@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type FlatListProps } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,7 +12,7 @@ import { useFeed } from '../hooks/useFeed'
 import { onSessionEnd, track } from '../lib/analytics'
 import { useFeedStore } from '../store/feedStore'
 import { useUiStore } from '../store/uiStore'
-import { colors, layout, spacing, typography } from '../theme'
+import { layout, spacing, useTheme, type Theme, radii } from '../theme'
 import type { Fact } from '../types'
 import { useBookmarkStore } from '../store/bookmarkStore'
 import { SaveToast } from '../components/SaveToast'
@@ -34,6 +34,9 @@ interface FeedScreenProps {
 }
 
 export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }: FeedScreenProps) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   const { height: windowHeight, width } = useWindowDimensions()
   const [viewportHeight, setViewportHeight] = useState(0)
   const height = viewportHeight || windowHeight
@@ -214,7 +217,7 @@ export function FeedScreen({ onOpenSettings, showIntro = false, onDismissIntro }
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

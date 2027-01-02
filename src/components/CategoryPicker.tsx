@@ -1,6 +1,7 @@
+import { useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { categories } from '../data/categories'
-import { borders, colors, onboarding, radii, spacing, typography } from '../theme'
+import { borders, onboarding, radii, spacing, useTheme, type Theme } from '../theme'
 import { PressableScale } from './PressableScale'
 
 interface CategoryPickerProps {
@@ -10,6 +11,9 @@ interface CategoryPickerProps {
 }
 
 export function CategoryPicker({ selected, onToggle, overScene = false }: CategoryPickerProps) {
+  const theme = useTheme()
+  const { colors, typography } = theme
+  const styles = useMemo(() => makeStyles(theme), [theme])
   return (
     <View style={styles.grid}>
       {categories.map((category) => {
@@ -42,7 +46,7 @@ export function CategoryPicker({ selected, onToggle, overScene = false }: Catego
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
